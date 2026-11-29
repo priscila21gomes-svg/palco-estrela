@@ -9,8 +9,8 @@
 //                          de forma consistente não perde ponto)
 //   • Estabilidade (20%) — segura as notas sem oscilar
 //
-// A soma ponderada passa por uma curva (x^1.5) para separar melhor
-// quem canta bem de quem só acompanha.
+// A ideia é diversão: a nota é generosa (curva x^0.9) e só despenca
+// pra quem não canta ou canta fora dos versos.
 //
 // Uso: registrar() a cada quadro de análise (~25x/s), resultado() no fim.
 
@@ -24,13 +24,13 @@ function desvioCents(midi, base) {
 }
 
 export function notaAfinacao(absCents) {
-  // até 6 cents = perfeito; 26+ cents = desafinado
-  return clamp01(1 - (absCents - 6) / 20);
+  // até 10 cents = perfeito; 34+ cents = desafinado
+  return clamp01(1 - (absCents - 10) / 24);
 }
 
 export function notaEstabilidade(saltoCents) {
-  // deriva da nota (já sem vibrato) entre quadros: até 3 cents = firme; 25+ = tremido
-  return clamp01(1 - (saltoCents - 3) / 22);
+  // deriva da nota (já sem vibrato) entre quadros: até 4 cents = firme; 32+ = tremido
+  return clamp01(1 - (saltoCents - 4) / 28);
 }
 
 export class Pontuador {
@@ -150,30 +150,30 @@ export class Pontuador {
   notaDaLinha(idx) {
     const l = this.porLinha.get(idx);
     if (!l || l.cantar < 0.3) return null;
-    const presenca = clamp01(l.cantando / l.cantar / 0.7);
+    const presenca = clamp01(l.cantando / l.cantar / 0.6);
     const afin = l.peso > 0.2 ? l.afin / l.peso : 0;
-    return Math.round(100 * presenca * (0.4 + 0.6 * afin));
+    return Math.round(100 * presenca * (0.55 + 0.45 * afin));
   }
 
   resultado() {
     let ritmo;
     if (this.temLetraSincronizada && this.tempoCantar > 0) {
-      // ninguém canta 100% do tempo (respiração), então 70% de presença já é nota cheia
-      const presenca = clamp01(this.tempoCantar ? this.tempoCantando / this.tempoCantar / 0.7 : 0);
+      // ninguém canta 100% do tempo (respiração), então 60% de presença já é nota cheia
+      const presenca = clamp01(this.tempoCantar ? this.tempoCantando / this.tempoCantar / 0.6 : 0);
       const silencio = this.tempoPausa > 1 ? this.tempoPausaSilencio / this.tempoPausa : 1;
-      ritmo = 0.7 * presenca + 0.3 * silencio * Math.min(1, presenca * 2);
+      ritmo = 0.8 * presenca + 0.2 * silencio * Math.min(1, presenca * 2);
     } else {
-      ritmo = clamp01(this.tempoTotal ? this.tempoVozTotal / this.tempoTotal / 0.5 : 0);
+      ritmo = clamp01(this.tempoTotal ? this.tempoVozTotal / this.tempoTotal / 0.4 : 0);
     }
 
     const cantouOSuficiente = this.pesoAfin >= 1; // pelo menos 1s de notas sustentadas
     // afinação/estabilidade só valem por inteiro se a pessoa cantou boa parte da música
-    const participacao = Math.min(1, ritmo / 0.6);
+    const participacao = Math.min(1, ritmo / 0.5);
     const afinacao = cantouOSuficiente ? (this.somaAfin / this.pesoAfin) * participacao : 0;
     const estabilidade = cantouOSuficiente && this.pesoEstab > 0 ? (this.somaEstab / this.pesoEstab) * participacao : 0;
 
     const composta = 0.3 * ritmo + 0.5 * afinacao + 0.2 * estabilidade;
-    const pontos = Math.round(100 * Math.pow(composta, 1.5));
+    const pontos = Math.round(100 * Math.pow(composta, 0.9));
     return {
       pontos,
       ritmo: Math.round(100 * ritmo),
@@ -185,18 +185,19 @@ export class Pontuador {
 }
 
 export function classificacao(pontos) {
-  if (pontos >= 90) return { titulo: "Estrela do palco!", emoji: "🌟" };
-  if (pontos >= 75) return { titulo: "Arrasou!", emoji: "🎤" };
-  if (pontos >= 60) return { titulo: "Mandou bem!", emoji: "👏" };
-  if (pontos >= 40) return { titulo: "Tá no caminho!", emoji: "🎶" };
-  return { titulo: "Bora treinar mais um pouco!", emoji: "💪" };
+  if (pontos >= 92) return { titulo: "Estrela do palco!", emoji: "🌟" };
+  if (pontos >= 82) return { titulo: "Arrasou!", emoji: "🎤" };
+  if (pontos >= 70) return { titulo: "Mandou muito bem!", emoji: "👏" };
+  if (pontos >= 55) return { titulo: "Plateia animada!", emoji: "🎶" };
+  if (pontos >= 35) return { titulo: "Coragem é tudo!", emoji: "💃" };
+  return { titulo: "O importante é se divertir!", emoji: "🥳" };
 }
 
 export function feedbackLinha(nota) {
   if (nota == null) return null;
-  if (nota >= 85) return "Perfeito!";
-  if (nota >= 65) return "Ótimo!";
-  if (nota >= 45) return "Bom!";
-  if (nota >= 20) return "Quase!";
+  if (nota >= 88) return "Perfeito!";
+  if (nota >= 72) return "Show!";
+  if (nota >= 55) return "Boa!";
+  if (nota >= 30) return "Vai que vai!";
   return null;
 }

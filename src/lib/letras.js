@@ -67,3 +67,18 @@ export function chaveMusica(artista, musica) {
       .trim();
   return `${norm(artista)} - ${norm(musica)}`;
 }
+
+// Escolhe a melhor letra de uma busca para uma música conhecida:
+// sincronizada > título igual > artista parecido.
+export function melhorLetra(lista, musica, artista) {
+  const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  const m = norm(musica);
+  const palavrasArtista = norm(artista).split(" ").filter((p) => p.length > 2);
+  const nota = (r) =>
+    (r.lrc ? 4 : 0) +
+    (norm(r.musica) === m ? 3 : norm(r.musica).includes(m) ? 1 : 0) +
+    (palavrasArtista.some((p) => norm(r.artista).includes(p)) ? 2 : 0);
+  const tituloBate = (r) => norm(r.musica) === m || norm(r.musica).includes(m) || m.includes(norm(r.musica));
+  const ordenada = lista.filter(tituloBate).sort((a, b) => nota(b) - nota(a));
+  return ordenada[0] || null;
+}

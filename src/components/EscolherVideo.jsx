@@ -19,7 +19,7 @@ function tempoBate(video, musica) {
   return musica.lrc && musica.duracao && video.duracao && Math.abs(video.duracao - musica.duracao) <= 4;
 }
 
-export default function EscolherVideo({ musica, onVoltar, onEscolher }) {
+export default function EscolherVideo({ musica, onVoltar, onEscolher, rotuloVoltar = "Outra música" }) {
   const [estilo, setEstilo] = useState("karaoke");
   const [q, setQ] = useState(() => consulta(musica, "karaoke"));
   const [campo, setCampo] = useState(q);
@@ -60,7 +60,7 @@ export default function EscolherVideo({ musica, onVoltar, onEscolher }) {
   return (
     <>
       <div className="linha entre" style={{ marginBottom: 12 }}>
-        <button className="voltar" onClick={onVoltar}><ChevronLeft size={16} /> Outra música</button>
+        <button className="voltar" onClick={onVoltar}><ChevronLeft size={16} /> {rotuloVoltar}</button>
         <span className="pequeno">
           <b style={{ color: "var(--text)" }}>{musica.musica}</b>{musica.artista ? ` · ${musica.artista}` : ""}
           {musica.lrc ? " · letra no tempo ✓" : musica.texto ? " · letra sem tempo" : " · letra pelo vídeo"}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Crown, RotateCcw, Music2, Trophy, Star } from "lucide-react";
+import { Crown, RotateCcw, Music2, Trophy, Star, ArrowRight } from "lucide-react";
 import { classificacao } from "../lib/pontuacao.js";
 import { salvarPontuacao, rankingDaMusica } from "../lib/ranking.js";
 import { ListaRanking } from "./Ranking.jsx";
@@ -15,7 +15,7 @@ function Barra({ rotulo, valor, cor }) {
   );
 }
 
-export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutra, onSalvo }) {
+export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutra, onSalvo, competicao }) {
   const [salvo, setSalvo] = useState(null);
   const [ranking, setRanking] = useState(null);
   const jaSalvou = useRef(false);
@@ -83,8 +83,14 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
               : "Salvando no ranking…"}
           </p>
           <div className="linha mt">
-            <button className="botao" onClick={onDeNovo}><RotateCcw size={17} /> Cantar de novo</button>
-            <button className="botao botao--fantasma" onClick={onOutra}><Music2 size={17} /> Outra música</button>
+            {competicao ? (
+              <button className="botao" onClick={competicao.onContinuar}>{competicao.rotulo} <ArrowRight size={17} /></button>
+            ) : (
+              <>
+                <button className="botao" onClick={onDeNovo}><RotateCcw size={17} /> Cantar de novo</button>
+                <button className="botao botao--fantasma" onClick={onOutra}><Music2 size={17} /> Outra música</button>
+              </>
+            )}
           </div>
         </section>
       </div>

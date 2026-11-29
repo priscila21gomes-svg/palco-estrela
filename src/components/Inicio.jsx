@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Search, Loader2, Music2, ClipboardPaste, Headphones, Video, Sparkles } from "lucide-react";
+import { Search, Loader2, Music2, ClipboardPaste, Headphones, Video, Sparkles, Mic, Swords, Play } from "lucide-react";
 import { buscarLetras, letraManual } from "../lib/letras.js";
 import { fmtTempo } from "../lib/videos.js";
 import PainelRanking from "./Ranking.jsx";
+import Catalogo from "./Catalogo.jsx";
 
-export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, versaoRanking }) {
+export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, onCatalogo, onCompeticao, competicaoAberta, onContinuarCompeticao, versaoRanking }) {
   const [termo, setTermo] = useState("");
   const [buscado, setBuscado] = useState("");
   const [buscando, setBuscando] = useState(false);
@@ -56,6 +57,20 @@ export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, ver
             {buscando ? <Loader2 size={18} className="giro" /> : <Search size={18} />} Buscar
           </button>
         </form>
+        <div className="modos">
+          <div className="modo modo--ativo">
+            <span className="modo__icone"><Mic size={20} /></span>
+            <b>Modo Livre</b>
+            <span>Cada um canta o que quiser, quando quiser. A nota vai pro ranking.</span>
+            <span className="modo__selo selo selo--ouro">você está aqui</span>
+          </div>
+          <button className="modo" onClick={competicaoAberta ? onContinuarCompeticao : onCompeticao}>
+            <span className="modo__icone"><Swords size={20} /></span>
+            <b>Modo Competição</b>
+            <span>{competicaoAberta ? `"${competicaoAberta.nome}" em andamento. Toque para continuar.` : "Rodadas eliminatórias até sobrar a grande estrela da noite."}</span>
+            {competicaoAberta && <span className="modo__selo selo selo--ok"><Play size={10} fill="currentColor" /> continuar</span>}
+          </button>
+        </div>
       </section>
 
       <div className="grade">
@@ -107,6 +122,8 @@ export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, ver
             </section>
           )}
 
+          {!resultados && <Catalogo onEscolher={onCatalogo} />}
+
           {recentes.length > 0 && (
             <section className="cartao">
               <h2 className="cartao__titulo"><Sparkles size={20} /> Cantar de novo</h2>
@@ -126,17 +143,6 @@ export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, ver
             </section>
           )}
 
-          {!resultados && recentes.length === 0 && (
-            <section className="cartao">
-              <h2 className="cartao__titulo"><Sparkles size={20} /> Como funciona</h2>
-              <ol className="pequeno" style={{ margin: 0, paddingLeft: 20, lineHeight: 1.9 }}>
-                <li>Busque a música e escolha a letra.</li>
-                <li>Escolha um vídeo de karaokê (dá pra assistir antes).</li>
-                <li>Ative o microfone e cante: a nota é calculada ao vivo.</li>
-                <li>Sua melhor nota entra no ranking.</li>
-              </ol>
-            </section>
-          )}
         </div>
 
         <aside className="coluna">

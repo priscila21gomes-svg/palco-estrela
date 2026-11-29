@@ -4,7 +4,12 @@ Karaokê no navegador: busque a música, escolha (e pré-visualize) um vídeo do
 
 - **Letras** sincronizadas do [LRCLIB](https://lrclib.net) (grátis, sem chave), ou coladas manualmente. Também dá pra cantar só com o vídeo (karaokês já mostram a letra).
 - **Vídeos** buscados dentro do app, com prévia antes de cantar. Só aparecem vídeos que podem tocar fora do YouTube, e os que têm a mesma duração da letra ganham o selo "encaixa na letra".
-- **Nota**: ritmo (30%), afinação (50%) e estabilidade (20%), calculadas no próprio navegador a partir do microfone. Nada é gravado ou enviado.
+- **As mais cantadas**: 47 sucessos de karaokê prontos na tela inicial (com sorteio). Ao tocar em uma, o app acha a letra e um vídeo de karaokê sozinho.
+- **Dois modos**:
+  - **Livre**: cada um canta o que quiser e a nota vai pro ranking.
+  - **Competição**: rodadas eliminatórias. Todos cantam, a metade com menos pontos sai, até a grande final com 2 (ex.: 8 → 4 → 2 → 🏆). As músicas podem ser sorteadas para cada um, a mesma para todos na rodada, ou escolhidas na hora. Termina com pódio e confete.
+- **Modo TV**: tela cheia com letra e placar grandes, para espelhar na TV (HDMI ou transmitir a aba). Atalhos: espaço ativa o microfone / toca / pausa; Esc sai.
+- **Nota**: ritmo (30%), afinação (50%) e estabilidade (20%), calculadas no próprio navegador a partir do microfone. A régua é generosa (a ideia é se divertir), mas ainda separa quem canta afinado e no tempo. Nada é gravado ou enviado.
 - **Ranking** por música, melhores notas e cantores, no Supabase (ou no navegador, se o Supabase não estiver configurado).
 
 > O YouTube não libera o áudio dos vídeos, então a nota não compara com o cantor original: é um "modo festa" que premia quem canta afinado e no tempo. Cante de fone de ouvido.
@@ -44,4 +49,5 @@ Rode [`supabase/schema.sql`](./supabase/schema.sql) no SQL Editor do projeto. A 
 
 - `api/videos.js`: busca de vídeos (servidor, guarda a chave do YouTube)
 - `src/lib/`: detecção de nota (`pitch.js`), pontuação (`pontuacao.js`), letras, YouTube, ranking
-- `src/components/`: telas (`Inicio`, `EscolherVideo`, `Palco`, `Resultado`, `Ranking`) e o cenário (`Cenario`, `Logo`)
+- `src/lib/catalogo.js`: as mais cantadas · `src/lib/competicao.js`: regras da competição (funil, pódio)
+- `src/components/`: telas (`Inicio`, `Catalogo`, `Preparar`, `EscolherVideo`, `Palco`, `Resultado`, `Ranking`, `Competicao`) e o cenário (`Cenario`, `Logo`)

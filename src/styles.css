@@ -373,3 +373,161 @@ a { color: var(--gold1); }
   .video__info { padding: 8px 10px 10px; }
   .placar { font-size: 52px; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Modos (início)                                                     */
+/* ------------------------------------------------------------------ */
+
+.modos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 720px; margin: 22px auto 0; }
+.modo {
+  position: relative; text-align: left; padding: 18px 18px 16px; border-radius: 20px; border: 1.5px solid var(--line-soft);
+  background: rgba(18, 10, 44, 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  display: flex; flex-direction: column; gap: 4px; transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.modo:hover { transform: translateY(-2px); border-color: var(--line); }
+.modo--ativo { border-color: var(--gold2); box-shadow: 0 0 0 4px rgba(242, 184, 47, 0.14), 0 10px 30px rgba(242, 184, 47, 0.15); }
+.modo__icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--gold-grad); color: #2a1500; margin-bottom: 6px; }
+.modo b { font-family: var(--font-title); font-weight: 400; font-size: 26px; letter-spacing: 0.04em; line-height: 1; }
+.modo span { font-size: 13px; color: var(--muted); }
+.modo__selo { position: absolute; right: 12px; top: 12px; }
+
+/* ------------------------------------------------------------------ */
+/* Catálogo                                                           */
+/* ------------------------------------------------------------------ */
+
+.catalogo { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.catalogo--compacto { max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.faixa {
+  display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line-soft); transition: background 0.15s, border-color 0.15s;
+}
+.faixa:hover { background: rgba(242, 184, 47, 0.1); border-color: var(--line); }
+.faixa__pos {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center;
+  font-family: var(--font-title); font-size: 20px; background: rgba(139, 92, 246, 0.25); color: var(--gold1);
+}
+.faixa__pos--top { background: var(--gold-grad); color: #2a1500; }
+.faixa__info { min-width: 0; display: flex; flex-direction: column; }
+.faixa__nome { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.faixa__artista { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ------------------------------------------------------------------ */
+/* Preparar                                                           */
+/* ------------------------------------------------------------------ */
+
+.preparar { margin-top: 10px; }
+.preparar__musica { font-family: var(--font-title); font-size: clamp(30px, 4vw, 44px); line-height: 1; margin: 12px 0 0; text-align: center; }
+.preparar__cantor { font-family: var(--font-title); font-weight: 400; text-align: center; font-size: clamp(44px, 7vw, 72px); line-height: 1; margin: 0 0 18px; }
+.preparar__grade { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; }
+@media (min-width: 700px) { .preparar__grade { grid-template-columns: 300px 1fr; } }
+.preparar__capa { border-radius: 16px; overflow: hidden; }
+
+/* ------------------------------------------------------------------ */
+/* Competição                                                         */
+/* ------------------------------------------------------------------ */
+
+.participantes { display: flex; flex-wrap: wrap; gap: 8px; }
+.participante {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 6px; border-radius: 999px;
+  background: rgba(242, 184, 47, 0.12); border: 1px solid var(--line); font-weight: 600; font-size: 14px;
+}
+.participante__num { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--gold-grad); color: #2a1500; font-size: 12px; }
+.participante button { width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.08); display: grid; place-items: center; }
+
+.opcoes { display: grid; gap: 10px; }
+@media (min-width: 700px) { .opcoes { grid-template-columns: repeat(3, 1fr); } }
+.opcao {
+  position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px; border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04); border: 1.5px solid var(--line-soft);
+}
+.opcao b { font-size: 14px; padding-right: 26px; }
+.opcao span:last-child { font-size: 12px; color: var(--muted); }
+.opcao--ativa { border-color: var(--gold2); background: rgba(242, 184, 47, 0.1); }
+.opcao__check { position: absolute; right: 12px; top: 12px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; }
+.opcao--ativa .opcao__check { background: var(--gold-grad); border: 0; color: #2a1500; }
+
+.funil { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.funil__etapa { width: 100%; display: flex; justify-content: center; }
+.funil__barra {
+  height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; color: var(--muted);
+  background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(139, 92, 246, 0.35); white-space: nowrap;
+}
+.funil__barra b { font-family: var(--font-title); font-size: 22px; color: var(--text); font-weight: 400; }
+.funil__etapa--feita .funil__barra { opacity: 0.45; }
+.funil__etapa--atual .funil__barra { background: var(--gold-grad); color: #2a1500; border-color: transparent; box-shadow: 0 0 20px rgba(242, 184, 47, 0.4); }
+.funil__etapa--atual .funil__barra b { color: #2a1500; }
+.funil__trofeu { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; color: var(--gold1); border: 1px dashed var(--line); font-size: 13px; }
+
+.vez { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 22px; padding-bottom: 24px; }
+.vez__nome { font-family: var(--font-title); font-weight: 400; font-size: clamp(48px, 8vw, 88px); line-height: 0.95; margin: 0; }
+.vez__musica { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+.vez__musica span { color: var(--muted); font-weight: 400; }
+
+.ranking__item--fora { opacity: 0.55; }
+.ranking__item--fora b { text-decoration: line-through; }
+.revelar { animation: revelar 0.5s ease-out both; }
+@keyframes revelar { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+
+.campeao__coroa { color: var(--gold2); filter: drop-shadow(0 0 18px rgba(242, 184, 47, 0.7)); animation: flutuar 2.4s ease-in-out infinite; }
+@keyframes flutuar { 50% { transform: translateY(-8px); } }
+.podio { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); justify-content: center; align-items: end; gap: 12px; }
+.podio__lugar { text-align: center; animation: revelar 0.7s ease-out both; }
+.podio__lugar--1 { animation-delay: 0.9s; }
+.podio__lugar--2 { animation-delay: 0.45s; }
+.podio__nome { font-weight: 700; font-size: clamp(14px, 2vw, 20px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.podio__pontos { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.podio__bloco {
+  position: relative; border-radius: 16px 16px 0 0; display: grid; place-items: center;
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.5), rgba(42, 18, 80, 0.9)); border: 1px solid var(--line);
+}
+.podio__lugar--1 .podio__bloco { height: 170px; background: linear-gradient(180deg, rgba(242, 184, 47, 0.55), rgba(90, 50, 0, 0.6)); }
+.podio__lugar--2 .podio__bloco { height: 120px; }
+.podio__lugar--3 .podio__bloco { height: 90px; }
+.podio__num { font-family: var(--font-title); font-size: 56px; color: var(--gold1); }
+.podio__estrela { position: absolute; top: -34px; width: 60px; height: 60px; filter: drop-shadow(0 0 18px rgba(242, 184, 47, 0.7)); }
+.podio__lugar--1 .podio__pontos { margin-bottom: 40px; color: var(--gold1); font-weight: 600; }
+
+.confete { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.confete span { position: absolute; top: -20px; border-radius: 2px; animation: cair linear infinite; }
+@keyframes cair { to { transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .confete, .campeao__coroa { animation: none; display: none; } }
+
+/* ------------------------------------------------------------------ */
+/* Modo TV                                                            */
+/* ------------------------------------------------------------------ */
+
+.botao-tv { display: inline-flex; align-items: center; gap: 6px; }
+.topo__acoes { display: flex; align-items: center; gap: 8px; }
+
+html.tv { font-size: 18px; }
+.tv .conteudo { max-width: none; padding-bottom: 14vh; }
+.tv .topo { padding-top: 10px; padding-bottom: 6px; }
+.tv .palco__topo { grid-template-columns: 3fr 1fr; }
+.tv .palco__video { aspect-ratio: auto; height: 58vh; }
+.tv .letra { min-height: 0; padding: 40px 32px 28px; }
+.tv .letra__atual { font-size: clamp(40px, 4.6vw, 76px); }
+.tv .letra__proxima { font-size: clamp(24px, 2.4vw, 38px); }
+.tv .letra__depois { font-size: clamp(20px, 2vw, 30px); }
+.tv .letra__anterior { font-size: clamp(16px, 1.5vw, 24px); }
+.tv .placar { font-size: 96px; }
+.tv .nota-atual { font-size: 48px; }
+.tv .trilha { height: 30vh; }
+.tv .elogio { font-size: 34px; }
+.tv .vez__nome { font-size: clamp(80px, 10vw, 150px); }
+.tv .vez__musica { font-size: 28px; }
+.tv .hero__titulo { font-size: clamp(70px, 10vw, 140px); }
+.tv .faixa__nome { font-size: 16px; }
+.tv .palco-dica { display: block; }
+.palco-dica { display: none; text-align: center; font-size: 13px; color: var(--faint); margin-top: -8px; }
+@media (max-width: 899px) {
+  .tv .palco__topo { grid-template-columns: 1fr; }
+  .tv .palco__video { height: auto; aspect-ratio: 16 / 9; }
+}
+@media (max-width: 560px) {
+  .modos { grid-template-columns: 1fr; }
+  .podio__lugar--1 .podio__bloco { height: 130px; }
+  .podio__lugar--2 .podio__bloco { height: 95px; }
+  .podio__lugar--3 .podio__bloco { height: 70px; }
+  .podio__num { font-size: 40px; }
+  .topo__acoes .botao-tv span { display: none; }
+}

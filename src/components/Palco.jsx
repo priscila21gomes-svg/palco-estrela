@@ -19,7 +19,7 @@ function linhaAtual(linhas, t) {
   return idx;
 }
 
-export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim }) {
+export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotuloVoltar = "Trocar vídeo" }) {
   const linhas = useRef(parseLRC(sessao.lrc)).current;
   const sincronizada = linhas.length > 0;
 
@@ -242,6 +242,23 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim }) {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  // atalhos (úteis no modo TV, com teclado/controle): espaço = tocar/pausar, M = microfone
+  useEffect(() => {
+    const tecla = (e) => {
+      if (e.target.closest && e.target.closest("input, textarea, button")) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (mic !== "ligado") { ligarMic(); return; }
+        if (tempoRef.current.tocando) player.current?.pauseVideo();
+        else tocar();
+      } else if (e.key === "m" || e.key === "M") {
+        if (mic !== "ligado") ligarMic();
+      }
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
+
   const tocar = () => {
     // direto no clique: navegadores exigem gesto do usuário para tocar com som
     try { player.current.playVideo(); } catch (e) { /* carregando */ }
@@ -259,7 +276,7 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim }) {
   return (
     <div className="coluna">
       <div className="linha entre">
-        <button className="voltar" onClick={onVoltar}><ChevronLeft size={16} /> Trocar vídeo</button>
+        <button className="voltar" onClick={onVoltar}><ChevronLeft size={16} /> {rotuloVoltar}</button>
         <span className="pequeno">
           <b style={{ color: "var(--text)" }}>{sessao.musica}</b>{sessao.artista ? ` · ${sessao.artista}` : ""} · 🎤 {jogador}
         </span>
@@ -314,6 +331,8 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim }) {
           )}
         </div>
       </div>
+
+      <p className="palco-dica">Atalhos: <b>espaço</b> ativa o microfone / toca / pausa · <b>Esc</b> sai da tela cheia</p>
 
       <section className="cartao">
         {mic !== "ligado" ? (
