@@ -4,6 +4,8 @@ import { buscarLetras, letraManual } from "../lib/letras.js";
 import { fmtTempo } from "../lib/videos.js";
 import PainelRanking from "./Ranking.jsx";
 import Catalogo from "./Catalogo.jsx";
+import Mascote from "./Mascote.jsx";
+import { DICAS_INICIO, sortear } from "../lib/frases.js";
 
 export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, onCatalogo, onCompeticao, competicaoAberta, onContinuarCompeticao, versaoRanking }) {
   const [termo, setTermo] = useState("");
@@ -11,6 +13,7 @@ export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, onC
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState("");
   const [resultados, setResultados] = useState(null);
+  const [dica] = useState(() => sortear(DICAS_INICIO));
   const [manual, setManual] = useState(false);
   const [dadosManual, setDadosManual] = useState({ musica: "", artista: "", texto: "" });
 
@@ -42,7 +45,10 @@ export default function Inicio({ recentes, onEscolherMusica, onCantarDeNovo, onC
     <>
       <section className="hero">
         <h1 className="hero__titulo texto-ouro">Solte a voz!</h1>
-        <p className="hero__sub">Escolha a música, cante com o vídeo e veja sua nota subir no ranking.</p>
+        <div className="hero__lumi">
+          <Mascote humor="feliz" tamanho={96} />
+          <div className="balao balao--esquerda">{dica}</div>
+        </div>
         <form className="busca" onSubmit={buscar}>
           <label className="sr" htmlFor="busca">Música ou artista</label>
           <input

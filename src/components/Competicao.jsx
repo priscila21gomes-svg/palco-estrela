@@ -5,6 +5,8 @@ import {
 } from "../lib/competicao.js";
 import Catalogo from "./Catalogo.jsx";
 import { EstrelaGrande } from "./Logo.jsx";
+import Mascote from "./Mascote.jsx";
+import { FRASES_ELIMINACAO, FRASES_CAMPEAO, sortear } from "../lib/frases.js";
 
 const MIN = 2;
 const MAX = 20;
@@ -232,12 +234,17 @@ function OutraMusica({ onEscolher }) {
 export function FimDeRodada({ comp, onProxima }) {
   const r = rodadaAtual(comp);
   const classif = classificacaoDaRodada(r);
+  const [frase] = useState(() => sortear(FRASES_ELIMINACAO));
   return (
     <>
       <section className="hero" style={{ paddingTop: 8, paddingBottom: 16 }}>
         <p className="rotulo">Resultado</p>
         <h1 className="hero__titulo texto-ouro" style={{ fontSize: "clamp(44px, 7vw, 84px)" }}>Fim da rodada {r.numero}</h1>
         <p className="hero__sub">{r.eliminados.length === 1 ? "Uma pessoa se despede do palco." : `${r.eliminados.length} pessoas se despedem do palco.`} Obrigado pelo show! 👏</p>
+        <div className="hero__lumi">
+          <Mascote humor="zoando" tamanho={84} />
+          <div className="balao balao--esquerda">{frase}</div>
+        </div>
       </section>
       <section className="cartao" style={{ maxWidth: 720, margin: "0 auto" }}>
         <ol className="ranking">
@@ -271,6 +278,7 @@ export function FimDeRodada({ comp, onProxima }) {
 export function Campeao({ comp, onNova, onInicio }) {
   const lugares = podio(comp);
   const [primeiro, segundo, terceiro] = lugares;
+  const [frase] = useState(() => sortear(FRASES_CAMPEAO));
   return (
     <>
       <Confete />
@@ -279,6 +287,10 @@ export function Campeao({ comp, onNova, onInicio }) {
         <div className="campeao__coroa"><Crown size={56} /></div>
         <h1 className="hero__titulo texto-ouro">{primeiro?.nome}</h1>
         <p className="hero__sub" style={{ fontSize: 22 }}>é a grande estrela da noite! 🌟</p>
+        <div className="hero__lumi">
+          <Mascote humor="arrasou" tamanho={96} />
+          <div className="balao balao--esquerda">{frase}</div>
+        </div>
       </section>
       <div className="podio">
         {[segundo, primeiro, terceiro].map((l, i) =>

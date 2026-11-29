@@ -1,12 +1,25 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Mic, Play, Pause, Square, Minus, Plus, Loader2, ChevronLeft } from "lucide-react";
+import { Mic, MicOff, Play, Pause, Square, Minus, Plus, Loader2, ChevronLeft } from "lucide-react";
 import { parseLRC } from "../lib/letras.js";
 import { carregarApiYouTube, ERROS_YT } from "../lib/youtube.js";
-import { detectarFrequencia, rms, freqParaMidi, nomeDaNota } from "../lib/pitch.js";
+import { detectarFrequencia, filtrarVoz, rms, freqParaMidi, nomeDaNota } from "../lib/pitch.js";
 import { Pontuador, feedbackLinha } from "../lib/pontuacao.js";
 import { Equalizador } from "./Logo.jsx";
+import Mascote from "./Mascote.jsx";
 
 const INTERVALO_ANALISE_MS = 40;
+const SENS_KEY = "palco-estrela:sensibilidade";
+const MIC_KEY = "palco-estrela:microfone";
+// multiplica o limite de "tem voz": alta = capta voz mais baixa
+const SENSIBILIDADES = { baixa: 1.8, normal: 1, alta: 0.5 };
+// nível do microfone em escala de decibéis (-60 dB → 0, -10 dB → 1)
+const nivelDb = (r) => Math.max(0, Math.min(1, (20 * Math.log10(r + 1e-9) + 60) / 50));
+function lerLocal(k, padrao) {
+  try { return localStorage.getItem(k) || padrao; } catch (e) { return padrao; }
+}
+function gravarLocal(k, v) {
+  try { localStorage.setItem(k, v); } catch (e) { /* ok */ }
+}
 const HISTORICO_TRILHA_S = 6;
 
 function linhaAtual(linhas, t) {
@@ -29,7 +42,10 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
   const offsetRef = useRef(sessao.offset || 0);
   const pontuador = useRef(null);
   const audio = useRef(null);
-  const pisoRuido = useRef(0.004);
+  const pisoRuido = useRef(0.002);
+  const ultimaVoz = useRef(0);
+  const inicioSemVoz = useRef(0);
+  const sensRef = useRef(lerLocal(SENS_KEY, "normal"));
   const trilha = useRef([]);
   const canvasRef = useRef(null);
   const terminou = useRef(false);
@@ -39,6 +55,13 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
   const [erroVideo, setErroVideo] = useState("");
   const [mic, setMic] = useState("desligado"); // desligado | pedindo | ligado | negado
   const [nivel, setNivel] = useState(0);
+  const [limiarVisual, setLimiarVisual] = useState(0);
+  const [ouvindo, setOuvindo] = useState(false);
+  const [semVozHaTempo, setSemVozHaTempo] = useState(false);
+  const [sens, setSensState] = useState(sensRef.current);
+  const [microfones, setMicrofones] = useState([]);
+  const [micId, setMicId] = useState(() => lerLocal(MIC_KEY, ""));
+  const setSens = (v) => { sensRef.current = v; setSensState(v); gravarLocal(SENS_KEY, v); };
   const [estado, setEstado] = useState("parado"); // parado | tocando | pausado
   const [vivo, setVivo] = useState({ t: 0, nota: null, cents: 0, linha: -1 });
   const [elogio, setElogio] = useState(null);
@@ -109,6 +132,7 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
       a.stream.getTracks().forEach((t) => t.stop());
       a.ctx.close().catch(() => {});
     }
+    audio.current = null;
   }, []);
 
   // tempo do vídeo, interpolado entre as atualizações do player
@@ -124,22 +148,61 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
   };
 
   // ---------- microfone ----------
-  const ligarMic = async () => {
+  const desligarMic = () => {
+    const a = audio.current;
+    if (a) {
+      a.stream.getTracks().forEach((t) => t.stop());
+      a.ctx.close().catch(() => {});
+    }
+    audio.current = null;
+  };
+
+  const ligarMic = async (dispositivo = micId) => {
     setMic("pedindo");
+    // o AudioContext é criado ainda dentro do toque (exigência do iPhone/Safari)
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume().catch(() => {});
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false },
-      });
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const audioCfg = {
+        // cancelamento de eco tira parte da música que vaza da caixa de som;
+        // o ganho automático deixa o microfone embutido (baixinho) com volume útil
+        echoCancellation: true,
+        noiseSuppression: false,
+        autoGainControl: true,
+      };
+      let stream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: dispositivo ? { ...audioCfg, deviceId: { exact: dispositivo } } : audioCfg });
+      } catch (e) {
+        if (!dispositivo) throw e;
+        stream = await navigator.mediaDevices.getUserMedia({ audio: audioCfg }); // microfone salvo sumiu
+      }
       await ctx.resume();
+      desligarMic();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 2048;
       ctx.createMediaStreamSource(stream).connect(analyser);
       audio.current = { ctx, stream, analyser, buf: new Float32Array(analyser.fftSize) };
+      pisoRuido.current = 0.002;
+      ultimaVoz.current = 0;
+      inicioSemVoz.current = performance.now();
       setMic("ligado");
+      try {
+        const lista = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput");
+        setMicrofones(lista);
+        const atual = stream.getAudioTracks()[0]?.getSettings?.().deviceId;
+        if (atual) setMicId(atual);
+      } catch (e) { /* lista de microfones indisponível */ }
     } catch (e) {
+      ctx.close().catch(() => {});
       setMic("negado");
     }
+  };
+
+  const trocarMicrofone = (id) => {
+    setMicId(id);
+    gravarLocal(MIC_KEY, id);
+    ligarMic(id);
   };
 
   // ---------- análise da voz (25x por segundo) ----------
@@ -159,13 +222,15 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
       // piso de ruído adaptativo: desce rápido, sobe devagar
       const piso = pisoRuido.current;
       pisoRuido.current = r < piso ? piso + (r - piso) * 0.2 : piso + (r - piso) * 0.003;
-      const vozAtiva = r > Math.max(0.012, pisoRuido.current * 3);
+      const limiar = Math.max(0.0025, pisoRuido.current * 2.5) * SENSIBILIDADES[sensRef.current];
+      let vozAtiva = r > limiar;
 
       let midi = null;
       if (vozAtiva) {
-        const f = detectarFrequencia(a.buf, a.ctx.sampleRate);
-        if (f && f.clareza > 0.8) midi = freqParaMidi(f.freq);
+        const f = detectarFrequencia(filtrarVoz(a.buf, a.ctx.sampleRate), a.ctx.sampleRate);
+        if (f && f.clareza > 0.6) midi = freqParaMidi(f.freq);
       }
+      if (vozAtiva) ultimaVoz.current = agora;
 
       const tLetra = tempoVideo() - offsetRef.current;
       const tocando = tempoRef.current.tocando && !terminou.current;
@@ -183,7 +248,11 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
           if (fb) setElogio({ texto: fb, id: agora });
           linhaAnterior.current = idx;
         }
-        setNivel(Math.min(1, r / 0.15));
+        setNivel(nivelDb(r));
+        setLimiarVisual(nivelDb(limiar));
+        setOuvindo(agora - ultimaVoz.current < 1200);
+        if (agora - ultimaVoz.current < 1200) inicioSemVoz.current = agora;
+        setSemVozHaTempo(tempoRef.current.tocando && agora - inicioSemVoz.current > 8000);
         setVivo({ t: tLetra, nota: midi, cents: midi == null ? 0 : Math.round((midi - Math.round(midi)) * 100), linha: idx });
       }
     }, INTERVALO_ANALISE_MS);
@@ -301,6 +370,11 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
                 <div className="rotulo">Pontos</div>
                 <div className="placar texto-ouro">{parcial}</div>
               </div>
+              <Mascote
+                className="painel-voz__lumi"
+                tamanho={64}
+                humor={semVozHaTempo ? "chocada" : vivo.nota != null && Math.abs(vivo.cents) < 15 ? "arrasou" : ouvindo ? "ouvindo" : "feliz"}
+              />
               <div style={{ textAlign: "right" }}>
                 <div className="rotulo">Sua nota</div>
                 <div className="nota-atual">{vivo.nota != null ? nomeDaNota(vivo.nota) : "—"}</div>
@@ -312,7 +386,10 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
             <canvas ref={canvasRef} className="trilha" aria-label="Trilha de afinação" />
             <div className="linha" style={{ flexWrap: "nowrap" }}>
               <Mic size={14} color="var(--muted)" />
-              <div className="medidor"><div style={{ width: `${nivel * 100}%` }} /></div>
+              <div className="medidor" title="Volume do microfone (a marquinha é o mínimo para contar como voz)">
+                <div style={{ width: `${nivel * 100}%`, background: ouvindo ? undefined : "rgba(255,255,255,.35)" }} />
+                {mic === "ligado" && <span className="medidor__limiar" style={{ left: `${limiarVisual * 100}%` }} />}
+              </div>
             </div>
           </div>
         </div>
@@ -337,7 +414,7 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
       <section className="cartao">
         {mic !== "ligado" ? (
           <div className="controles">
-            <button className="botao" onClick={ligarMic} disabled={mic === "pedindo"}>
+            <button className="botao" onClick={() => ligarMic()} disabled={mic === "pedindo"}>
               {mic === "pedindo" ? <Loader2 size={18} className="giro" /> : <Mic size={18} />} 1 · Ativar microfone
             </button>
             <p className="pequeno" style={{ flex: "1 1 240px", margin: 0, color: mic === "negado" ? "var(--bad)" : undefined }}>
@@ -359,7 +436,28 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
               <button className="botao botao--fantasma" onClick={finalizar} disabled={estado === "parado"}>
                 <Square size={14} /> Terminar e ver nota
               </button>
-              <span className="pequeno" style={{ marginLeft: "auto" }}>{estado === "tocando" ? <Equalizador /> : null} microfone ligado</span>
+              <span className={`selo ${ouvindo ? "selo--ok" : ""}`} style={{ marginLeft: "auto" }}>
+                {ouvindo ? <><Equalizador /> Estou te ouvindo ✓</> : "🎤 Cante um pouquinho pra testar"}
+              </span>
+            </div>
+            {semVozHaTempo && (
+              <p className="aviso" style={{ margin: "12px 0 0", color: "var(--warn)" }}>
+                <MicOff size={16} />
+                <span>Não estou ouvindo sua voz. Tente <b>sensibilidade alta</b>, chegue mais perto do microfone ou escolha outro microfone abaixo.</span>
+              </p>
+            )}
+            <div className="controles">
+              <span className="pequeno">Sensibilidade do microfone:</span>
+              <div className="chips">
+                {Object.keys(SENSIBILIDADES).map((k) => (
+                  <button key={k} className={`chip ${sens === k ? "chip--ativo" : ""}`} onClick={() => setSens(k)}>{k}</button>
+                ))}
+              </div>
+              {microfones.length > 1 && (
+                <select className="campo campo--pequeno seletor" value={micId} onChange={(e) => trocarMicrofone(e.target.value)} aria-label="Microfone">
+                  {microfones.map((d, i) => <option key={d.deviceId || i} value={d.deviceId}>{d.label || `Microfone ${i + 1}`}</option>)}
+                </select>
+              )}
             </div>
             {sincronizada && (
               <div className="controles">

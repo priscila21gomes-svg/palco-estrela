@@ -5,6 +5,8 @@ import { salvarPontuacao, rankingDaMusica } from "../lib/ranking.js";
 import { ListaRanking } from "./Ranking.jsx";
 import PainelRanking from "./Ranking.jsx";
 import { EstrelaGrande } from "./Logo.jsx";
+import Mascote from "./Mascote.jsx";
+import { fraseDoResultado } from "../lib/frases.js";
 
 function Barra({ rotulo, valor, cor }) {
   return (
@@ -20,6 +22,7 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
   const [ranking, setRanking] = useState(null);
   const jaSalvou = useRef(false);
   const cls = classificacao(resultado.pontos);
+  const [fala] = useState(() => fraseDoResultado(resultado));
   const valido = resultado.segundosCantados >= 10;
   const estrelas = Math.max(1, Math.min(5, Math.round(resultado.pontos / 20)));
   const eu = (r) => r.jogador.trim().toLowerCase() === jogador.trim().toLowerCase() && r.pontos === resultado.pontos;
@@ -68,6 +71,13 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
           <p className="trofeu__quem">{jogador} · {sessao.musica}</p>
           {posicao === 0 && ranking.length > 1 && <span className="recorde"><Crown size={16} /> Novo recorde dessa música!</span>}
           {posicao > 0 && <p className="pequeno">Você ficou em <b style={{ color: "var(--gold1)" }}>{posicao + 1}º lugar</b> nessa música</p>}
+          <div className="lumi-fala trofeu__lumi">
+            <Mascote humor={fala.humor} tamanho={110} />
+            <div className="balao balao--esquerda" style={{ textAlign: "left" }}>
+              {fala.frase}
+              {fala.detalhe && <small>{fala.detalhe}</small>}
+            </div>
+          </div>
         </section>
 
         <section className="cartao">

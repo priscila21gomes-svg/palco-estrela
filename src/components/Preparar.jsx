@@ -3,6 +3,7 @@ import { Loader2, Mic, RefreshCw, Shuffle, ChevronLeft } from "lucide-react";
 import { buscarLetras, melhorLetra } from "../lib/letras.js";
 import { buscarVideos, fmtTempo } from "../lib/videos.js";
 import EscolherVideo from "./EscolherVideo.jsx";
+import Mascote from "./Mascote.jsx";
 
 // Prepara uma música conhecida (catálogo/competição): acha a letra e um vídeo
 // de karaokê sozinho, e deixa trocar o vídeo se quiser.
@@ -52,10 +53,10 @@ export default function Preparar({ pedido, cantor, onPronto, onVoltar, onRessort
     return (
       <section className="cartao preparar">
         <div className="centro" style={{ flexDirection: "column", padding: "40px 0" }}>
-          <Loader2 size={34} className="giro" color="var(--gold2)" />
+          <Mascote humor="torcendo" tamanho={110} />
           <p className="preparar__musica texto-ouro">{pedido.musica}</p>
           <p className="pequeno" style={{ margin: 0 }}>{pedido.artista}</p>
-          <p className="pequeno">Procurando a letra e o vídeo de karaokê…</p>
+          <p className="pequeno"><Loader2 size={13} className="giro" style={{ verticalAlign: -2 }} /> A Lumi tá procurando a letra e o vídeo de karaokê…</p>
         </div>
       </section>
     );

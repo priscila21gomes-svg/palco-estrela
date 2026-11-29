@@ -11,7 +11,33 @@ export function rms(buf) {
   return Math.sqrt(s / buf.length);
 }
 
-export function detectarFrequencia(buf, sampleRate, limiar = 0.15) {
+// Filtro de faixa da voz (passa-altas 80 Hz + passa-baixas 1200 Hz, biquads
+// Butterworth). Tira ronco/vento embaixo e chiado, pratos e sopro em cima,
+// o que deixa a detecção da nota bem mais estável com ruído.
+function biquad(tipo, f, sr) {
+  const w = (2 * Math.PI * f) / sr, c = Math.cos(w), al = Math.sin(w) / Math.SQRT2;
+  const a0 = 1 + al;
+  const b0 = tipo === "pb" ? (1 - c) / 2 : (1 + c) / 2;
+  const b1 = tipo === "pb" ? 1 - c : -(1 + c);
+  return { b0: b0 / a0, b1: b1 / a0, b2: b0 / a0, a1: (-2 * c) / a0, a2: (1 - al) / a0 };
+}
+const filtros = new Map();
+export function filtrarVoz(buf, sr) {
+  if (!filtros.has(sr)) filtros.set(sr, [biquad("pa", 80, sr), biquad("pb", 1200, sr), biquad("pb", 1200, sr)]);
+  let x = buf;
+  for (const k of filtros.get(sr)) {
+    const y = new Float32Array(x.length);
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i++) {
+      const v = k.b0 * x[i] + k.b1 * x1 + k.b2 * x2 - k.a1 * y1 - k.a2 * y2;
+      x2 = x1; x1 = x[i]; y2 = y1; y1 = v; y[i] = v;
+    }
+    x = y;
+  }
+  return x.subarray(256); // descarta o transitório do começo do filtro
+}
+
+export function detectarFrequencia(buf, sampleRate, limiar = 0.2) {
   const tauMin = Math.floor(sampleRate / FREQ_MAX);
   const tauMax = Math.min(Math.floor(sampleRate / FREQ_MIN), Math.floor(buf.length / 2));
   const W = buf.length - tauMax;
@@ -46,7 +72,12 @@ export function detectarFrequencia(buf, sampleRate, limiar = 0.15) {
       break;
     }
   }
-  if (tau === -1) return null;
+  // plano B: sem mínimo abaixo do limiar, usa o menor valor se ainda for razoável
+  if (tau === -1) {
+    let menor = Infinity;
+    for (let t = tauMin; t <= tauMax; t++) if (cmnd[t] < menor) { menor = cmnd[t]; tau = t; }
+    if (menor > 0.4) return null;
+  }
 
   // interpolação parabólica para precisão sub-amostra
   let tauFino = tau;
