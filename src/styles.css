@@ -100,9 +100,17 @@ a { color: var(--gold1); }
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 16px clamp(16px, 4vw, 48px);
 }
-.marca { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; text-align: left; }
-.marca__nome { font-family: var(--font-title); font-size: 30px; letter-spacing: 0.04em; line-height: 0.9; }
-.marca__sub { font-size: 10px; letter-spacing: 0.42em; text-transform: uppercase; color: var(--muted); }
+.marca { display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 0; text-align: left; }
+.marca__texto { display: inline-flex; flex-direction: column; align-items: stretch; gap: 3px; }
+.marca__nome { font-family: var(--font-title); font-size: 30px; letter-spacing: 0.04em; line-height: 0.95; white-space: nowrap; }
+/* subtítulo em selo: linhas douradas dos lados ocupam a largura do título */
+.marca__sub {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 9.5px; font-weight: 600; letter-spacing: 0.28em; line-height: 1; text-transform: uppercase;
+  color: var(--gold1); opacity: 0.85;
+}
+.marca__sub::before, .marca__sub::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold2)); }
+.marca__sub::after { background: linear-gradient(90deg, var(--gold2), transparent); }
 .texto-ouro { background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .conteudo { width: 100%; max-width: 1180px; margin: 0 auto; padding: 8px clamp(16px, 4vw, 48px) 26vh; flex: 1; }

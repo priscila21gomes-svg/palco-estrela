@@ -198,8 +198,8 @@ export default function App() {
         <header className="topo">
           <button className="marca" onClick={() => !emCompeticao && setTela(telaDeCompeticao && comp ? "comp-painel" : "inicio")} aria-label="Início">
             <EstrelaMic size={46} />
-            <span>
-              <span className="marca__nome texto-ouro" style={{ display: "block" }}>Palco Estrela</span>
+            <span className="marca__texto">
+              <span className="marca__nome texto-ouro">Palco Estrela</span>
               <span className="marca__sub">{telaDeCompeticao ? "competição" : "karaokê"}</span>
             </span>
           </button>
