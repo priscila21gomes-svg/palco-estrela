@@ -320,11 +320,11 @@ export const REACOES = {
 // qual reação a plateia tem para uma nota
 export function reacaoParaNota(r) {
   if (!r || r.segundosCantados < 3 || r.pontos === 0) return "grilos";
-  if (r.pontos >= 90) return "ovacao";
-  if (r.pontos >= 75) return "aplausos";
-  if (r.pontos >= 60) return "palmas";
-  if (r.pontos >= 45) return "palmasTimidas";
-  if (r.pontos >= 25) return "vaia";
+  if (r.pontos >= 92) return "ovacao";
+  if (r.pontos >= 80) return "aplausos";
+  if (r.pontos >= 68) return "palmas";
+  if (r.pontos >= 55) return "palmasTimidas";
+  if (r.pontos >= 42) return "vaia";
   return "vaiaForte";
 }
 

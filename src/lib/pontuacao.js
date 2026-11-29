@@ -207,13 +207,29 @@ export class Pontuador {
     const estabilidade = cantouOSuficiente && this.pesoEstab > 0 ? (this.somaEstab / this.pesoEstab) * participacao : 0;
 
     const composta = 0.3 * ritmo + 0.5 * afinacao + 0.2 * estabilidade;
-    // escala esticada: abaixo de 0,45 é zero, acima de 0,95 é 100, e o meio se
-    // espalha (antes quase todo mundo caía entre 67 e 80)
-    let pontos = Math.round(100 * Math.pow(clamp01((composta - 0.45) / 0.5), 0.8));
-    // quem cantou de verdade nunca fica com zero (zero = silêncio)
-    if (this.tempoVozTotal >= 3) pontos = Math.max(pontos, 5);
+
+    // É um jogo de festa: quem canta de verdade fica entre ~35 e 95 e ganha
+    // bônus divertidos. Nota baixa mesmo só pra quem só grita ou canta fora dos versos.
+    const cantou = this.tempoVozTotal >= 3;
+    let base = cantou ? Math.round(35 + 60 * Math.pow(clamp01((composta - 0.35) / 0.6), 0.8)) : 0;
+
+    const bonus = [];
+    if (cantou && this.tempoVozTotal >= 10) {
+      const duracaoLetra = this.linhas.reduce((a, l) => a + (l.fim - l.inicio), 0);
+      const presencaBruta = this.tempoCantar ? this.tempoCantando / this.tempoCantar : this.tempoVozTotal / Math.max(1, this.tempoTotal);
+      const ateOFim = this.temLetraSincronizada
+        ? duracaoLetra > 0 && this.tempoCantar / duracaoLetra >= 0.85 && presencaBruta >= 0.4
+        : this.tempoTotal >= 90 && presencaBruta >= 0.3;
+      if (ateOFim) bonus.push({ nome: "Cantou até o fim", pontos: 3 });
+      if (presencaBruta >= 0.75) bonus.push({ nome: "Fôlego de sobra", pontos: 2 });
+      const sorte = Math.floor(Math.random() * 5);
+      if (sorte > 0) bonus.push({ nome: "Bônus surpresa da Lumi 🍀", pontos: sorte });
+    }
+    const pontos = Math.min(100, base + bonus.reduce((a, b) => a + b.pontos, 0));
     return {
       pontos,
+      base,
+      bonus,
       ritmo: Math.round(100 * ritmo),
       afinacao: Math.round(100 * afinacao),
       estabilidade: Math.round(100 * estabilidade),
@@ -226,8 +242,8 @@ export function classificacao(pontos) {
   if (pontos >= 92) return { titulo: "Estrela do palco!", emoji: "🌟" };
   if (pontos >= 82) return { titulo: "Arrasou!", emoji: "🎤" };
   if (pontos >= 70) return { titulo: "Mandou muito bem!", emoji: "👏" };
-  if (pontos >= 55) return { titulo: "Plateia animada!", emoji: "🎶" };
-  if (pontos >= 35) return { titulo: "Coragem é tudo!", emoji: "💃" };
+  if (pontos >= 56) return { titulo: "Plateia animada!", emoji: "🎶" };
+  if (pontos >= 42) return { titulo: "Coragem é tudo!", emoji: "💃" };
   return { titulo: "O importante é se divertir!", emoji: "🥳" };
 }
 

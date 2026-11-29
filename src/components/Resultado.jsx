@@ -114,7 +114,7 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
         <section className="cartao trofeu">
           <div className="trofeu__estrela revelacao">
             <EstrelaGrande />
-            <span className="trofeu__pontos">{resultado.pontos}</span>
+            <span className="trofeu__pontos" style={resultado.pontos >= 100 ? { fontSize: 46 } : undefined}>{resultado.pontos}</span>
           </div>
           <div className="estrelas" aria-label={`${estrelas} de 5 estrelas`}>
             {[1, 2, 3, 4, 5].map((i) => (
@@ -123,6 +123,15 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
           </div>
           <h1 className="trofeu__titulo texto-ouro">{cls.titulo}</h1>
           <p className="trofeu__quem">{jogador} · {sessao.musica}</p>
+          {resultado.bonus?.length > 0 && (
+            <div className="bonus">
+              {resultado.bonus.map((b, i) => (
+                <span key={b.nome} className="bonus__item" style={{ animationDelay: `${0.5 + i * 0.25}s` }}>
+                  <b>+{b.pontos}</b> {b.nome}
+                </span>
+              ))}
+            </div>
+          )}
           {posicao === 0 && ranking.length > 1 && <span className="recorde"><Crown size={16} /> Novo recorde dessa música!</span>}
           {posicao > 0 && <p className="pequeno">Você ficou em <b style={{ color: "var(--gold1)" }}>{posicao + 1}º lugar</b> nessa música</p>}
           <div className="lumi-fala trofeu__lumi">

@@ -3,7 +3,7 @@
 
 const POR_FAIXA = [
   {
-    min: 92,
+    min: 90,
     humor: "arrasou",
     frases: [
       "ARRASOU! Pode assinar o contrato com a gravadora!",
@@ -14,7 +14,7 @@ const POR_FAIXA = [
     ],
   },
   {
-    min: 82,
+    min: 80,
     humor: "arrasou",
     frases: [
       "Arrasou! Só faltou o figurino de paetê.",
@@ -24,7 +24,7 @@ const POR_FAIXA = [
     ],
   },
   {
-    min: 70,
+    min: 68,
     humor: "feliz",
     frases: [
       "Bonito de ver! Mais uns ensaios no chuveiro e vira profissional.",
@@ -44,7 +44,7 @@ const POR_FAIXA = [
     ],
   },
   {
-    min: 35,
+    min: 42,
     humor: "zoando",
     frases: [
       "Que coragem! A música não sabia que dava pra cantar desse jeito.",
@@ -96,7 +96,7 @@ export function fraseDoResultado(r) {
   }
   const faixa = POR_FAIXA.find((f) => r.pontos >= f.min) || POR_FAIXA[POR_FAIXA.length - 1];
   let detalhe = null;
-  if (r.pontos < 82) {
+  if (r.pontos < 80) {
     const [pior] = Object.entries({ ritmo: r.ritmo, afinacao: r.afinacao, estabilidade: r.estabilidade }).sort((a, b) => a[1] - b[1]);
     if (pior && pior[1] < 75) detalhe = sortear(DETALHES[pior[0]]);
   }

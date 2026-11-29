@@ -615,3 +615,11 @@ html.tv { font-size: 18px; }
 .tv .suspense__estrela { width: 280px; height: 280px; }
 .tv .suspense__numero { font-size: 100px; }
 @media (prefers-reduced-motion: reduce) { .suspense__estrela, .placar--segredo, .revelacao { animation: none; } }
+
+.bonus { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.bonus__item {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; font-size: 13px;
+  background: rgba(143, 209, 158, 0.14); border: 1px solid rgba(143, 209, 158, 0.4); color: var(--text);
+  animation: revelar 0.45s ease-out both;
+}
+.bonus__item b { color: var(--ok); }
