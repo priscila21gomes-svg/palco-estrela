@@ -9,8 +9,8 @@
 //                          de forma consistente não perde ponto)
 //   • Estabilidade (20%) — segura as notas sem oscilar
 //
-// A ideia é diversão: a nota é generosa (curva x^0.9) e só despenca
-// pra quem não canta ou canta fora dos versos.
+// A afinação é medida POR NOTA (o centro de cada nota sustentada) e a soma
+// ponderada é esticada numa escala de 0 a 100 para separar bem os cantores.
 //
 // Uso: registrar() a cada quadro de análise (~25x/s), resultado() no fim.
 
@@ -24,8 +24,8 @@ function desvioCents(midi, base) {
 }
 
 export function notaAfinacao(absCents) {
-  // até 10 cents = perfeito; 34+ cents = desafinado
-  return clamp01(1 - (absCents - 10) / 24);
+  // centro da nota até 8 cents da nota certa = perfeito; 28+ cents = desafinado
+  return clamp01(1 - (absCents - 8) / 20);
 }
 
 export function notaEstabilidade(saltoCents) {
@@ -55,6 +55,8 @@ export class Pontuador {
     this.janela = []; // últimas notas do trecho atual (média ≈ 200ms tira o vibrato)
     this.suaveAnterior = null;
     this.porLinha = new Map(); // índice → { cantar, cantando, afin, peso }
+    this.segmento = null; // nota sustentada em andamento
+    this.notasAvaliadas = 0;
   }
 
   indiceLinha(t) {
@@ -124,23 +126,54 @@ export class Pontuador {
     this.somaEstab += notaEstabilidade(deriva * 100) * dt;
     this.pesoEstab += dt;
 
-    // afinação só em trechos sustentados (ignora deslizes entre notas)
+    // Afinação POR NOTA: junta os trechos sustentados de uma mesma nota e avalia
+    // só o "centro" dela (mediana), ignorando a escorregada do começo e o vibrato.
+    const seg = this.segmento;
     if (deriva < 0.15) {
-      const midi = suave;
-      const frac = midi - Math.floor(midi);
-      this.baseSin += Math.sin(2 * Math.PI * frac) * dt;
-      this.baseCos += Math.cos(2 * Math.PI * frac) * dt;
-      const nota = notaAfinacao(Math.abs(desvioCents(midi, this.baseAtual())));
-      this.somaAfin += nota * dt;
-      this.pesoAfin += dt;
-      if (linha) {
-        linha.afin += nota * dt;
-        linha.peso += dt;
-      }
+      if (seg && Math.abs(suave - seg.soma / seg.n) > 0.5) this.fecharSegmento(); // trocou de nota
+      if (!this.segmento) this.segmento = { valores: [], soma: 0, n: 0, dur: 0, linha };
+      const sg = this.segmento;
+      sg.valores.push(suave);
+      sg.soma += suave;
+      sg.n++;
+      sg.dur += dt;
+    } else {
+      this.fecharSegmento(); // deslize entre notas
+    }
+  }
+
+  // encerra a nota sustentada atual e pontua a afinação dela
+  fecharSegmento() {
+    const sg = this.segmento;
+    this.segmento = null;
+    if (!sg || sg.dur < 0.12) return;
+    const ordenados = [...sg.valores].sort((x, y) => x - y);
+    const centro = ordenados[Math.floor(ordenados.length / 2)];
+    // afinação base do cantor: média circular móvel (perdoa quem vai
+    // baixando ou subindo o tom aos poucos ao longo da música)
+    const frac = centro - Math.floor(centro);
+    const ang = 2 * Math.PI * frac;
+    if (this.notasAvaliadas === 0) {
+      this.baseCos = Math.cos(ang);
+      this.baseSin = Math.sin(ang);
+    } else {
+      const a = 0.12;
+      this.baseCos = this.baseCos * (1 - a) + Math.cos(ang) * a;
+      this.baseSin = this.baseSin * (1 - a) + Math.sin(ang) * a;
+    }
+    this.notasAvaliadas++;
+    const nota = notaAfinacao(Math.abs(desvioCents(centro, this.baseAtual())));
+    const peso = Math.min(sg.dur, 1.5);
+    this.somaAfin += nota * peso;
+    this.pesoAfin += peso;
+    if (sg.linha) {
+      sg.linha.afin += nota * peso;
+      sg.linha.peso += peso;
     }
   }
 
   reiniciarTrecho() {
+    this.fecharSegmento();
     this.midiAnterior = null;
     this.janela = [];
     this.suaveAnterior = null;
@@ -156,6 +189,7 @@ export class Pontuador {
   }
 
   resultado() {
+    this.fecharSegmento();
     let ritmo;
     if (this.temLetraSincronizada && this.tempoCantar > 0) {
       // ninguém canta 100% do tempo (respiração), então 60% de presença já é nota cheia
@@ -173,7 +207,11 @@ export class Pontuador {
     const estabilidade = cantouOSuficiente && this.pesoEstab > 0 ? (this.somaEstab / this.pesoEstab) * participacao : 0;
 
     const composta = 0.3 * ritmo + 0.5 * afinacao + 0.2 * estabilidade;
-    const pontos = Math.round(100 * Math.pow(composta, 0.9));
+    // escala esticada: abaixo de 0,45 é zero, acima de 0,95 é 100, e o meio se
+    // espalha (antes quase todo mundo caía entre 67 e 80)
+    let pontos = Math.round(100 * Math.pow(clamp01((composta - 0.45) / 0.5), 0.8));
+    // quem cantou de verdade nunca fica com zero (zero = silêncio)
+    if (this.tempoVozTotal >= 3) pontos = Math.max(pontos, 5);
     return {
       pontos,
       ritmo: Math.round(100 * ritmo),
