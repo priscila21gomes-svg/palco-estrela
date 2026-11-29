@@ -239,6 +239,70 @@ export function sintetizarGrilos(c, destino, inicio, duracao) {
   }
 }
 
+// ---------------- suspense: rufar de tambores + prato ----------------
+
+function batidaCaixa(c, destino, t, volume) {
+  const fonte = c.createBufferSource();
+  fonte.buffer = bufferRuido(c);
+  const bp = c.createBiquadFilter();
+  bp.type = "bandpass";
+  bp.frequency.value = aleatorio(1700, 2300);
+  bp.Q.value = 0.8;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(volume, t + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+  fonte.connect(bp).connect(g).connect(destino);
+  fonte.start(t, Math.random() * 1.5, 0.12);
+  // corpo do tambor
+  const osc = c.createOscillator();
+  osc.frequency.setValueAtTime(190, t);
+  osc.frequency.exponentialRampToValueAtTime(120, t + 0.06);
+  const go = c.createGain();
+  go.gain.setValueAtTime(volume * 0.5, t);
+  go.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+  osc.connect(go).connect(destino);
+  osc.start(t);
+  osc.stop(t + 0.08);
+}
+
+export function sintetizarRufar(c, destino, inicio, duracao) {
+  let t = inicio;
+  let mao = 0;
+  while (t < inicio + duracao) {
+    const x = (t - inicio) / duracao; // crescendo
+    batidaCaixa(c, destino, t, (0.08 + 0.32 * x * x) * (mao++ % 2 ? 0.85 : 1));
+    t += 0.045 - 0.012 * x; // acelera um pouco
+  }
+}
+
+export function sintetizarPrato(c, destino, inicio) {
+  const fonte = c.createBufferSource();
+  fonte.buffer = bufferRuido(c);
+  const hp = c.createBiquadFilter();
+  hp.type = "highpass";
+  hp.frequency.value = 5000;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0, inicio);
+  g.gain.linearRampToValueAtTime(0.45, inicio + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.001, inicio + 1.8);
+  fonte.connect(hp).connect(g).connect(destino);
+  fonte.start(inicio, 0, 2);
+  batidaCaixa(c, destino, inicio, 0.5);
+  // bumbo
+  const osc = c.createOscillator();
+  osc.frequency.setValueAtTime(110, inicio);
+  osc.frequency.exponentialRampToValueAtTime(45, inicio + 0.25);
+  const go = c.createGain();
+  go.gain.setValueAtTime(0.7, inicio);
+  go.gain.exponentialRampToValueAtTime(0.001, inicio + 0.35);
+  osc.connect(go).connect(destino);
+  osc.start(inicio);
+  osc.stop(inicio + 0.4);
+}
+
+export const DURACAO_SUSPENSE = 2.6; // segundos de rufar antes de revelar
+
 // ---------------- reações ----------------
 
 export const REACOES = {
@@ -248,6 +312,8 @@ export const REACOES = {
   palmasTimidas: (c, d, t) => sintetizarAplausos(c, d, t, 2.2, 0.12),
   vaia: (c, d, t) => sintetizarVaia(c, d, t, 2.8, 0.7),
   vaiaForte: (c, d, t) => sintetizarVaia(c, d, t, 3.4, 1),
+  rufar: (c, d, t) => sintetizarRufar(c, d, t, DURACAO_SUSPENSE),
+  prato: (c, d, t) => sintetizarPrato(c, d, t),
   grilos: (c, d, t) => sintetizarGrilos(c, d, t, 3.5),
 };
 
@@ -267,4 +333,9 @@ export function tocar(reacao) {
   const c = contexto();
   if (!c) return;
   REACOES[reacao](c, mestre, c.currentTime + 0.15);
+}
+
+// corta o que estiver tocando (ex.: pular o rufar de tambores)
+export function silenciar() {
+  pararTudo();
 }

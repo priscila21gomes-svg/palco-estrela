@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Crown, RotateCcw, Music2, Trophy, Star, ArrowRight } from "lucide-react";
+import { Crown, RotateCcw, Music2, Trophy, Star, ArrowRight, FastForward } from "lucide-react";
 import { classificacao } from "../lib/pontuacao.js";
 import { salvarPontuacao, rankingDaMusica } from "../lib/ranking.js";
 import { ListaRanking } from "./Ranking.jsx";
@@ -7,7 +7,7 @@ import PainelRanking from "./Ranking.jsx";
 import { EstrelaGrande } from "./Logo.jsx";
 import Mascote from "./Mascote.jsx";
 import { fraseDoResultado } from "../lib/frases.js";
-import { tocar, reacaoParaNota } from "../lib/sons.js";
+import { tocar, reacaoParaNota, silenciar, DURACAO_SUSPENSE } from "../lib/sons.js";
 
 function Barra({ rotulo, valor, cor }) {
   return (
@@ -28,14 +28,38 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
   const estrelas = Math.max(1, Math.min(5, Math.round(resultado.pontos / 20)));
   const eu = (r) => r.jogador.trim().toLowerCase() === jogador.trim().toLowerCase() && r.pontos === resultado.pontos;
 
-  // a plateia reage: aplausos pra quem foi bem, vaia (de brincadeira) pra quem foi mal
-  const jaReagiu = useRef(false);
+  // suspense: rufar de tambores e números girando, depois prato + revelação
+  // e a plateia reage (aplausos pra quem foi bem, vaia de brincadeira pra quem foi mal)
+  const [revelado, setRevelado] = useState(false);
+  const [girando, setGirando] = useState(0);
+  const timers = useRef([]);
+  const revelar = (pulou = false) => {
+    if (revelado) return;
+    timers.current.forEach(clearTimeout);
+    if (pulou) silenciar();
+    setRevelado(true);
+    tocar("prato");
+    timers.current = [setTimeout(() => tocar(reacaoParaNota(resultado)), 450)];
+  };
+  const revelarRef = useRef(revelar);
+  revelarRef.current = revelar;
+  const comecou = useRef(false);
   useEffect(() => {
-    if (jaReagiu.current) return;
-    jaReagiu.current = true;
-    tocar(reacaoParaNota(resultado));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!comecou.current) {
+      comecou.current = true;
+      tocar("rufar");
+    }
+    const id = setTimeout(() => revelarRef.current(), DURACAO_SUSPENSE * 1000 + 150);
+    return () => {
+      clearTimeout(id);
+      timers.current.forEach(clearTimeout);
+    };
   }, []);
+  useEffect(() => {
+    if (revelado) return;
+    const id = setInterval(() => setGirando(Math.floor(Math.random() * 100)), 70);
+    return () => clearInterval(id);
+  }, [revelado]);
 
   useEffect(() => {
     if (jaSalvou.current) return;
@@ -64,11 +88,31 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
 
   const posicao = ranking ? ranking.findIndex(eu) : -1;
 
+  if (!revelado) {
+    return (
+      <div className="suspense" onClick={() => revelar(true)}>
+        <p className="rotulo">{jogador} · {sessao.musica}</p>
+        <h1 className="hero__titulo texto-ouro suspense__titulo">E a nota é…</h1>
+        <div className="trofeu__estrela suspense__estrela">
+          <EstrelaGrande />
+          <span className="trofeu__pontos suspense__numero">{girando}</span>
+        </div>
+        <div className="lumi-fala" style={{ marginTop: 18 }}>
+          <Mascote humor="torcendo" tamanho={90} />
+          <div className="balao balao--esquerda">Rufem os tambores… 🥁</div>
+        </div>
+        <button className="link mt" onClick={(e) => { e.stopPropagation(); revelar(true); }}>
+          <FastForward size={13} style={{ verticalAlign: -2 }} /> Revelar agora
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="grade">
       <div className="coluna">
         <section className="cartao trofeu">
-          <div className="trofeu__estrela">
+          <div className="trofeu__estrela revelacao">
             <EstrelaGrande />
             <span className="trofeu__pontos">{resultado.pontos}</span>
           </div>

@@ -3,7 +3,7 @@ import { Mic, MicOff, Play, Pause, Square, Minus, Plus, Loader2, ChevronLeft } f
 import { parseLRC } from "../lib/letras.js";
 import { carregarApiYouTube, ERROS_YT } from "../lib/youtube.js";
 import { detectarFrequencia, filtrarVoz, rms, freqParaMidi, nomeDaNota } from "../lib/pitch.js";
-import { Pontuador, feedbackLinha } from "../lib/pontuacao.js";
+import { Pontuador } from "../lib/pontuacao.js";
 import { Equalizador } from "./Logo.jsx";
 import Mascote from "./Mascote.jsx";
 
@@ -269,8 +269,7 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
         ultimoRender = agora;
         const idx = sincronizada ? linhaAtual(linhas, tLetra) : -1;
         if (tocando && idx !== linhaAnterior.current) {
-          const fb = feedbackLinha(pontuador.current.notaDaLinha(linhaAnterior.current));
-          if (fb) setElogio({ texto: fb, id: agora });
+          // sem "Perfeito!" por verso: a nota fica em segredo até o fim
           linhaAnterior.current = idx;
         }
         setNivel(nivelDb(r));
@@ -362,7 +361,6 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
     if (prim) setOffset(tempoVideo() - prim.inicio);
   };
 
-  const parcial = pontuador.current ? pontuador.current.resultado().pontos : 0;
   const primeiroVerso = linhas.find((l) => l.texto.trim());
   const mostrarSync = sincronizada && primeiroVerso && vivo.t < primeiroVerso.inicio + 15;
   const corCents = Math.abs(vivo.cents) < 12 ? "var(--ok)" : Math.abs(vivo.cents) < 28 ? "var(--warn)" : "var(--bad)";
@@ -392,14 +390,14 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
 
           <div className="painel-voz">
             <div className="linha entre" style={{ alignItems: "flex-end" }}>
-              <div>
+              <div title="A nota só aparece no fim da música">
                 <div className="rotulo">Pontos</div>
-                <div className="placar texto-ouro">{parcial}</div>
+                <div className="placar placar--segredo texto-ouro">???</div>
               </div>
               <Mascote
                 className="painel-voz__lumi"
                 tamanho={64}
-                humor={semVozHaTempo ? "chocada" : vivo.nota != null && Math.abs(vivo.cents) < 15 ? "arrasou" : ouvindo ? "ouvindo" : "feliz"}
+                humor={semVozHaTempo ? "chocada" : ouvindo ? "ouvindo" : "feliz"}
               />
               <div style={{ textAlign: "right" }}>
                 <div className="rotulo">Sua nota</div>

@@ -594,3 +594,16 @@ html.tv { font-size: 18px; }
 .tv .letra__proxima { font-size: clamp(20px, 2vw, 32px); }
 .elogio--video { top: 16px; z-index: 2; pointer-events: none; }
 .tv .elogio--video { font-size: 40px; padding: 8px 24px; }
+
+/* nota em segredo + revelação */
+.placar--segredo { letter-spacing: 0.04em; animation: segredo 1.6s ease-in-out infinite; }
+@keyframes segredo { 50% { opacity: 0.55; filter: blur(1px); } }
+.suspense { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(24px, 6vh, 60px) 0; cursor: pointer; }
+.suspense__titulo { font-size: clamp(48px, 8vw, 96px); margin: 6px 0 18px; }
+.suspense__estrela { width: 200px; height: 200px; animation: lumi-treme 0.12s linear infinite; }
+.suspense__numero { font-size: 72px; opacity: 0.85; }
+.revelacao { animation: revelacao 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+@keyframes revelacao { from { transform: scale(0.3) rotate(-20deg); opacity: 0; } }
+.tv .suspense__estrela { width: 280px; height: 280px; }
+.tv .suspense__numero { font-size: 100px; }
+@media (prefers-reduced-motion: reduce) { .suspense__estrela, .placar--segredo, .revelacao { animation: none; } }
