@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { ListMusic, Shuffle, Search } from "lucide-react";
-import { GENEROS, musicasDoGenero, sortearMusica } from "../lib/catalogo.js";
+import { GENEROS, CATALOGO, musicasDoGenero, sortearMusica } from "../lib/catalogo.js";
 
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 export default function Catalogo({ onEscolher, titulo = "Músicas prontas", compacto = false }) {
-  const [genero, setGenero] = useState("top");
+  const [genero, setGenero] = useState("todas");
   const [filtro, setFiltro] = useState("");
   const [todas, setTodas] = useState(false);
 
@@ -21,7 +21,7 @@ export default function Catalogo({ onEscolher, titulo = "Músicas prontas", comp
   return (
     <section className="cartao">
       <div className="linha entre" style={{ marginBottom: 12 }}>
-        <h2 className="cartao__titulo" style={{ margin: 0 }}><ListMusic size={20} /> <span>{titulo}</span></h2>
+        <h2 className="cartao__titulo" style={{ margin: 0 }}><ListMusic size={20} /> <span>{titulo} <span className="texto-ouro">· {CATALOGO.length}</span></span></h2>
         <button className="botao botao--pequeno" onClick={() => onEscolher(sortearMusica([], genero))} title={`Sortear uma música de: ${rotuloGenero}`}>
           <Shuffle size={15} /> Sortear
         </button>

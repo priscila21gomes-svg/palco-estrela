@@ -11,6 +11,7 @@ const INTERVALO_ANALISE_MS = 40;
 const SENS_KEY = "palco-estrela:sensibilidade";
 const MIC_KEY = "palco-estrela:microfone";
 const ECO_KEY = "palco-estrela:cancelar-eco";
+const LETRA_KEY = "palco-estrela:letra-app"; // mostrar | esconder | (vazio = automático)
 // multiplica o limite de "tem voz": alta = capta voz mais baixa
 const SENSIBILIDADES = { baixa: 1.8, normal: 1, alta: 0.5 };
 // nível do microfone em escala de decibéis (-60 dB → 0, -10 dB → 1)
@@ -33,7 +34,7 @@ function linhaAtual(linhas, t) {
   return idx;
 }
 
-export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotuloVoltar = "Trocar vídeo" }) {
+export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotuloVoltar = "Trocar vídeo", tv = false }) {
   const linhas = useRef(parseLRC(sessao.lrc)).current;
   const sincronizada = linhas.length > 0;
 
@@ -72,6 +73,16 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
   const [vivo, setVivo] = useState({ t: 0, nota: null, cents: 0, linha: -1 });
   const [elogio, setElogio] = useState(null);
   const [offset, setOffsetState] = useState(sessao.offset || 0);
+  // letra do app: o vídeo de karaokê já mostra a letra, então no modo TV ela some
+  // por padrão (a pontuação continua usando o tempo da letra mesmo escondida)
+  const [prefLetra, setPrefLetra] = useState(() => lerLocal(LETRA_KEY, ""));
+  const temLetraNoApp = sincronizada || !!sessao.texto;
+  const mostrarLetra = temLetraNoApp && (prefLetra ? prefLetra === "mostrar" : !tv);
+  const alternarLetra = () => {
+    const novo = mostrarLetra ? "esconder" : "mostrar";
+    setPrefLetra(novo);
+    gravarLocal(LETRA_KEY, novo);
+  };
 
   const setOffset = (v) => {
     const r = Math.round(v * 10) / 10;
@@ -365,10 +376,11 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
         </span>
       </div>
 
-      <div className="palco">
+      <div className={`palco ${mostrarLetra ? "" : "palco--sem-letra"}`}>
         <div className="palco__topo">
           <div className="palco__video">
             <div ref={caixaPlayer} />
+            {!mostrarLetra && elogio && <span key={elogio.id} className="elogio elogio--video">{elogio.texto}</span>}
             {!pronto && !erroVideo && <div className="palco__sobreposto"><Loader2 className="giro" /></div>}
             {erroVideo && (
               <div className="palco__sobreposto">
@@ -408,19 +420,16 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
           </div>
         </div>
 
-        <div className="letra">
-          {elogio && <div key={elogio.id} className="elogio">{elogio.texto}</div>}
-          {sincronizada ? (
-            <LetraSincronizada linhas={linhas} t={vivo.t} idx={vivo.linha} />
-          ) : sessao.texto ? (
-            <LetraLivre texto={sessao.texto} progresso={tempoRef.current.duracao ? vivo.t / tempoRef.current.duracao : 0} />
-          ) : (
-            <div className="centro" style={{ flexDirection: "column" }}>
-              <Equalizador />
-              <p style={{ margin: 0 }}>Siga a letra no vídeo e solte a voz!</p>
-            </div>
-          )}
-        </div>
+        {mostrarLetra && (
+          <div className="letra">
+            {elogio && <div key={elogio.id} className="elogio">{elogio.texto}</div>}
+            {sincronizada ? (
+              <LetraSincronizada linhas={linhas} t={vivo.t} idx={vivo.linha} />
+            ) : (
+              <LetraLivre texto={sessao.texto} progresso={tempoRef.current.duracao ? vivo.t / tempoRef.current.duracao : 0} />
+            )}
+          </div>
+        )}
       </div>
 
       <p className="palco-dica">Atalhos: <b>espaço</b> ativa o microfone / toca / pausa · <b>Esc</b> sai da tela cheia</p>
@@ -482,14 +491,21 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
               )}
             </div>
             {nomeMic && <p className="pequeno" style={{ margin: "8px 0 0" }}>🎙️ Microfone em uso: <b style={{ color: "var(--text)" }}>{nomeMic}</b></p>}
-            {sincronizada && (
+            {temLetraNoApp && (
               <div className="controles">
-                <span className="pequeno">Letra adiantada ou atrasada?</span>
-                <button className="ajuste" onClick={() => setOffset(offset - 0.5)} title="Letra aparece mais cedo" aria-label="Letra mais cedo"><Minus size={14} /></button>
-                <span className="pequeno" style={{ width: 52, textAlign: "center", color: "var(--text)" }}>{offset > 0 ? "+" : ""}{offset.toFixed(1)}s</span>
-                <button className="ajuste" onClick={() => setOffset(offset + 0.5)} title="Letra aparece mais tarde" aria-label="Letra mais tarde"><Plus size={14} /></button>
-                {mostrarSync && estado === "tocando" && (
-                  <button className="chip chip--ativo" onClick={sincronizarAgora}>Toque quando começar o 1º verso</button>
+                <button className={`chip ${mostrarLetra ? "chip--ativo" : ""}`} onClick={alternarLetra} title="O vídeo de karaokê já mostra a letra; a do app é opcional">
+                  Letra do app: {mostrarLetra ? "mostrando" : "escondida"}
+                </button>
+                {sincronizada && (
+                  <>
+                    <span className="pequeno">Letra adiantada ou atrasada?</span>
+                    <button className="ajuste" onClick={() => setOffset(offset - 0.5)} title="Letra aparece mais cedo" aria-label="Letra mais cedo"><Minus size={14} /></button>
+                    <span className="pequeno" style={{ width: 52, textAlign: "center", color: "var(--text)" }}>{offset > 0 ? "+" : ""}{offset.toFixed(1)}s</span>
+                    <button className="ajuste" onClick={() => setOffset(offset + 0.5)} title="Letra aparece mais tarde" aria-label="Letra mais tarde"><Plus size={14} /></button>
+                    {mostrarSync && estado === "tocando" && (
+                      <button className="chip chip--ativo" onClick={sincronizarAgora}>Toque quando começar o 1º verso</button>
+                    )}
+                  </>
                 )}
               </div>
             )}

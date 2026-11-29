@@ -261,6 +261,7 @@ export default function App() {
               onOffset={atualizarOffset}
               onVoltar={() => setTela(emCompeticao || (pedido && !musica) ? "preparar" : musica ? "video" : "inicio")}
               onFim={fimDaApresentacao}
+              tv={tv}
             />
           )}
 

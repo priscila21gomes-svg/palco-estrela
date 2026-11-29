@@ -4,7 +4,7 @@ Karaokê no navegador: busque a música, escolha (e pré-visualize) um vídeo do
 
 - **Letras** sincronizadas do [LRCLIB](https://lrclib.net) (grátis, sem chave), ou coladas manualmente. Também dá pra cantar só com o vídeo (karaokês já mostram a letra).
 - **Vídeos** buscados dentro do app, com prévia antes de cantar. Só aparecem vídeos que podem tocar fora do YouTube, e os que têm a mesma duração da letra ganham o selo "encaixa na letra".
-- **97 músicas prontas** em abas: Mais cantadas (47), Sertanejo, MPB, Pagode e Internacional, com filtro e sorteio por gênero. Ao tocar em uma, o app acha a letra e um vídeo de karaokê sozinho.
+- **123 músicas prontas** em abas: Todas, Mais cantadas (47), Sertanejo, MPB, Pagode, Rock nacional, Internacional e Taylor & Sabrina, com filtro e sorteio por gênero. Ao tocar em uma, o app acha a letra e um vídeo de karaokê sozinho.
 - **Plateia**: no fim de cada música a plateia reage, com ovação, aplausos e palmas para quem foi bem, vaia (de brincadeira) para quem foi mal e grilos se ninguém cantou. Os sons são sintetizados no navegador (`src/lib/sons.js`, sem arquivos de áudio); o botão "Plateia" no topo liga/desliga.
 - **Lumi**, a estrelinha mascote, comenta cada resultado: elogia quem arrasou e zoa (com carinho) quem desafinou.
 - **Dois modos**:

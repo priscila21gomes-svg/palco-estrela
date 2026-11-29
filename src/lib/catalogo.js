@@ -112,15 +112,47 @@ const POR_GENERO = {
     ["Every Breath You Take", "The Police"],
     ["Shallow", "Lady Gaga e Bradley Cooper"],
   ],
+  rock: [
+    ["Impossível", "Biquini Cavadão"],
+    ["Vento Ventania", "Biquini Cavadão"],
+    ["Tédio", "Biquini Cavadão"],
+    ["Zé Ninguém", "Biquini Cavadão"],
+    ["Timidez", "Biquini Cavadão"],
+    ["Janaína", "Biquini Cavadão"],
+    ["Dani", "Biquini Cavadão"],
+    ["Em Algum Lugar no Tempo", "Biquini Cavadão"],
+  ],
+  pop: [
+    ["Shake It Off", "Taylor Swift"],
+    ["Love Story", "Taylor Swift"],
+    ["Blank Space", "Taylor Swift"],
+    ["You Belong With Me", "Taylor Swift"],
+    ["Anti-Hero", "Taylor Swift"],
+    ["Cruel Summer", "Taylor Swift"],
+    ["Style", "Taylor Swift"],
+    ["We Are Never Ever Getting Back Together", "Taylor Swift"],
+    ["Cardigan", "Taylor Swift"],
+    ["Enchanted", "Taylor Swift"],
+    ["Espresso", "Sabrina Carpenter"],
+    ["Please Please Please", "Sabrina Carpenter"],
+    ["Feather", "Sabrina Carpenter"],
+    ["Taste", "Sabrina Carpenter"],
+    ["Nonsense", "Sabrina Carpenter"],
+    ["Bed Chem", "Sabrina Carpenter"],
+    ["Juno", "Sabrina Carpenter"],
+    ["Manchild", "Sabrina Carpenter"],
+  ],
 };
 
 export const GENEROS = [
+  { id: "todas", rotulo: "✨ Todas" },
   { id: "top", rotulo: "🔥 Mais cantadas" },
   { id: "sertanejo", rotulo: "🤠 Sertanejo" },
   { id: "mpb", rotulo: "🎸 MPB" },
   { id: "pagode", rotulo: "🥁 Pagode" },
+  { id: "rock", rotulo: "🤘 Rock nacional" },
   { id: "internacional", rotulo: "🌎 Internacional" },
-  { id: "todas", rotulo: "✨ Todas" },
+  { id: "pop", rotulo: "💖 Taylor & Sabrina" },
 ];
 
 export const CATALOGO = [

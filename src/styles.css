@@ -584,3 +584,13 @@ html.tv { font-size: 18px; }
 .chip--desligado { opacity: 0.6; text-decoration: line-through; }
 /* itens de grade não podem crescer além da coluna (ex.: fileira de abas rolável) */
 .grade > *, .coluna > * { min-width: 0; }
+
+/* modo TV: vídeo grande; letra do app (quando ligada) compacta */
+.tv .palco__video { height: 50vh; }
+.tv .palco--sem-letra .palco__video { height: calc(100vh - 250px); min-height: 320px; }
+.tv .letra { padding: 34px 24px 18px; }
+.tv .letra__anterior, .tv .letra__depois { display: none; }
+.tv .letra__atual { font-size: clamp(32px, 3.6vw, 60px); margin: 4px 0; }
+.tv .letra__proxima { font-size: clamp(20px, 2vw, 32px); }
+.elogio--video { top: 16px; z-index: 2; pointer-events: none; }
+.tv .elogio--video { font-size: 40px; padding: 8px 24px; }
