@@ -37,7 +37,7 @@ A busca de vídeos é uma função de servidor (`api/videos.js`). Com `npm run d
 2. Em **APIs e serviços → Biblioteca**, procure **YouTube Data API v3** e clique em **Ativar**.
 3. Em **APIs e serviços → Credenciais → Criar credenciais → Chave de API**. Copie a chave.
 4. (Recomendado) Em **Restrições da API**, limite a chave à *YouTube Data API v3*.
-5. Cole a chave na Vercel como `YOUTUBE_API_KEY` e refaça o deploy.
+5. Cole a chave na Vercel como `YOUTUBE_API_KEY` (marque pelo menos *Production*) e faça um novo deploy. Se o botão **Redeploy** disser que existe um deploy mais recente, use o do topo da lista em **Deployments** (ou envie qualquer commit para `main`).
 
 A cota grátis é de 10.000 unidades por dia; cada busca gasta cerca de 101, ou seja, ~100 buscas diferentes por dia. Buscas repetidas ficam em cache por 24h e não gastam cota.
 
