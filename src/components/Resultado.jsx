@@ -7,6 +7,7 @@ import PainelRanking from "./Ranking.jsx";
 import { EstrelaGrande } from "./Logo.jsx";
 import Mascote from "./Mascote.jsx";
 import { fraseDoResultado } from "../lib/frases.js";
+import { tocar, reacaoParaNota } from "../lib/sons.js";
 
 function Barra({ rotulo, valor, cor }) {
   return (
@@ -26,6 +27,15 @@ export default function Resultado({ sessao, jogador, resultado, onDeNovo, onOutr
   const valido = resultado.segundosCantados >= 10;
   const estrelas = Math.max(1, Math.min(5, Math.round(resultado.pontos / 20)));
   const eu = (r) => r.jogador.trim().toLowerCase() === jogador.trim().toLowerCase() && r.pontos === resultado.pontos;
+
+  // a plateia reage: aplausos pra quem foi bem, vaia (de brincadeira) pra quem foi mal
+  const jaReagiu = useRef(false);
+  useEffect(() => {
+    if (jaReagiu.current) return;
+    jaReagiu.current = true;
+    tocar(reacaoParaNota(resultado));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (jaSalvou.current) return;

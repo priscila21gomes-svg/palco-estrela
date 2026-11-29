@@ -50,12 +50,96 @@ export const MAIS_CANTADAS = [
   ["Não Aprendi Dizer Adeus", "Leandro & Leonardo"],
   ["Ai Se Eu Te Pego", "Michel Teló"],
   ["Bete Balanço", "Barão Vermelho"],
-].map(([musica, artista], i) => ({ pos: i + 1, musica, artista }));
+].map(([musica, artista], i) => ({ pos: i + 1, musica, artista, genero: "top" }));
 
-export function sortearMusica(excluir = []) {
+// Mais 50, por gênero (segunda lista enviada pela dona do projeto)
+const POR_GENERO = {
+  sertanejo: [
+    ["Pense em Mim", "Leandro & Leonardo"],
+    ["É o Amor", "Zezé Di Camargo & Luciano"],
+    ["Ainda Ontem Chorei de Saudade", "João Mineiro & Marciano"],
+    ["Boate Azul", "Joaquim & Manuel"],
+    ["Fio de Cabelo", "Chitãozinho & Xororó"],
+    ["Dois Corações e Uma História", "Zezé Di Camargo & Luciano"],
+    ["A Lenda", "Sandy & Junior"],
+    ["Chora, Me Liga", "João Bosco & Vinícius"],
+    ["Amigo Apaixonado", "Victor & Leo"],
+    ["Borboletas", "Victor & Leo"],
+    ["Cuida Bem Dela", "Henrique & Juliano"],
+    ["Propaganda", "Jorge & Mateus"],
+    ["Atrasadinha", "Felipe Araújo e Ferrugem"],
+    ["Todo Mundo Vai Sofrer", "Marília Mendonça"],
+    ["Erro Gostoso", "Simone Mendes"],
+  ],
+  mpb: [
+    ["Como Nossos Pais", "Elis Regina"],
+    ["O Segundo Sol", "Cássia Eller"],
+    ["Malandragem", "Cássia Eller"],
+    ["Palco", "Gilberto Gil"],
+    ["Anunciação", "Alceu Valença"],
+    ["Velha Infância", "Tribalistas"],
+    ["Ainda Bem", "Marisa Monte"],
+    ["Amei Te Ver", "Tiago Iorc"],
+    ["Meu Erro", "Os Paralamas do Sucesso"],
+    ["Lanterna dos Afogados", "Os Paralamas do Sucesso"],
+    ["Sina", "Djavan"],
+    ["Dona Cila", "Maria Gadú"],
+  ],
+  pagode: [
+    ["Depois do Prazer", "Só Pra Contrariar"],
+    ["Essa Tal Liberdade", "Só Pra Contrariar"],
+    ["Temporal", "Art Popular"],
+    ["Telegrama", "Exaltasamba"],
+    ["Me Apaixonei pela Pessoa Errada", "Exaltasamba"],
+    ["Gamei", "Exaltasamba"],
+    ["Tá Vendo Aquela Lua", "Exaltasamba"],
+    ["Deixa Acontecer", "Grupo Revelação"],
+    ["Coração Radiante", "Grupo Revelação"],
+    ["Livre Pra Voar", "Exaltasamba"],
+    ["Lancinho", "Turma do Pagode"],
+    ["Melhor Eu Ir", "Péricles"],
+  ],
+  internacional: [
+    ["My Heart Will Go On", "Celine Dion"],
+    ["I Will Always Love You", "Whitney Houston"],
+    ["Total Eclipse of the Heart", "Bonnie Tyler"],
+    ["Dancing Queen", "ABBA"],
+    ["Take on Me", "a-ha"],
+    ["Like a Prayer", "Madonna"],
+    ["Torn", "Natalie Imbruglia"],
+    ["Complicated", "Avril Lavigne"],
+    ["Don't Speak", "No Doubt"],
+    ["Every Breath You Take", "The Police"],
+    ["Shallow", "Lady Gaga e Bradley Cooper"],
+  ],
+};
+
+export const GENEROS = [
+  { id: "top", rotulo: "🔥 Mais cantadas" },
+  { id: "sertanejo", rotulo: "🤠 Sertanejo" },
+  { id: "mpb", rotulo: "🎸 MPB" },
+  { id: "pagode", rotulo: "🥁 Pagode" },
+  { id: "internacional", rotulo: "🌎 Internacional" },
+  { id: "todas", rotulo: "✨ Todas" },
+];
+
+export const CATALOGO = [
+  ...MAIS_CANTADAS,
+  ...Object.entries(POR_GENERO).flatMap(([genero, lista]) =>
+    lista.map(([musica, artista], i) => ({ pos: i + 1, musica, artista, genero }))
+  ),
+];
+
+export function musicasDoGenero(genero) {
+  if (!genero || genero === "todas") return CATALOGO.map((m, i) => ({ ...m, pos: i + 1 }));
+  return CATALOGO.filter((m) => m.genero === genero);
+}
+
+export function sortearMusica(excluir = [], genero = "todas") {
   const usadas = new Set(excluir.map((m) => `${m.musica}|${m.artista}`));
-  const livres = MAIS_CANTADAS.filter((m) => !usadas.has(`${m.musica}|${m.artista}`));
-  const lista = livres.length ? livres : MAIS_CANTADAS;
+  const base = musicasDoGenero(genero);
+  const livres = base.filter((m) => !usadas.has(`${m.musica}|${m.artista}`));
+  const lista = livres.length ? livres : base;
   return lista[Math.floor(Math.random() * lista.length)];
 }
 

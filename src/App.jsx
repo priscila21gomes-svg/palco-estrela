@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Mic, Tv, Minimize2 } from "lucide-react";
+import { Mic, Tv, Minimize2, Volume2, VolumeX } from "lucide-react";
 import Cenario from "./components/Cenario.jsx";
 import { EstrelaMic } from "./components/Logo.jsx";
 import Inicio from "./components/Inicio.jsx";
@@ -10,6 +10,7 @@ import Resultado from "./components/Resultado.jsx";
 import { ConfigCompeticao, PainelCompeticao, FimDeRodada, Campeao } from "./components/Competicao.jsx";
 import { chaveMusica } from "./lib/letras.js";
 import * as Comp from "./lib/competicao.js";
+import { somLigado, definirSom, tocar } from "./lib/sons.js";
 
 const RECENTES_KEY = "palco-estrela:recentes";
 const CANTOR_KEY = "palco-estrela:cantor";
@@ -92,6 +93,13 @@ export default function App() {
   const [comp, setComp] = useState(() => Comp.carregarCompeticao());
   const [vez, setVez] = useState(null); // apresentação da competição que está acontecendo
   const [tv, alternarTv] = useModoTV();
+  const [som, setSom] = useState(somLigado);
+  const alternarSom = () => {
+    const novo = !som;
+    setSom(novo);
+    definirSom(novo);
+    if (novo) tocar("palmasTimidas");
+  };
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, [tela]);
   useEffect(() => { Comp.salvarCompeticao(comp && comp.status === "andamento" ? comp : null); }, [comp]);
@@ -199,6 +207,9 @@ export default function App() {
             {jogador && !telaDeCompeticao && (
               <button className="chip" onClick={() => setPedirNome({ trocar: true })} title="Trocar cantor">🎤 {jogador}</button>
             )}
+            <button className={`chip botao-tv ${som ? "" : "chip--desligado"}`} onClick={alternarSom} title={som ? "Desligar sons da plateia" : "Ligar sons da plateia"} aria-pressed={som}>
+              {som ? <Volume2 size={15} /> : <VolumeX size={15} />} <span>{som ? "Plateia" : "Sem plateia"}</span>
+            </button>
             <button className={`chip botao-tv ${tv ? "chip--ativo" : ""}`} onClick={alternarTv} title={tv ? "Sair do modo TV" : "Modo TV: tela cheia com letras grandes"}>
               {tv ? <Minimize2 size={15} /> : <Tv size={15} />} <span>{tv ? "Sair do modo TV" : "Modo TV"}</span>
             </button>

@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Swords, UserPlus, X, Play, Crown, ChevronLeft, Check, Shuffle, Music2, Trophy, Flag } from "lucide-react";
 import {
   MODOS_MUSICA, funil, ativos, rodadaAtual, nomeDe, proximaApresentacao, classificacaoDaRodada, podio,
 } from "../lib/competicao.js";
 import Catalogo from "./Catalogo.jsx";
+import { GENEROS } from "../lib/catalogo.js";
 import { EstrelaGrande } from "./Logo.jsx";
 import Mascote from "./Mascote.jsx";
 import { FRASES_ELIMINACAO, FRASES_CAMPEAO, sortear } from "../lib/frases.js";
+import { tocar } from "../lib/sons.js";
 
 const MIN = 2;
 const MAX = 20;
@@ -20,6 +22,7 @@ export function ConfigCompeticao({ conhecidos, onComecar, onVoltar }) {
   const [nomes, setNomes] = useState([]);
   const [novo, setNovo] = useState("");
   const [modo, setModo] = useState("sorteio");
+  const [genero, setGenero] = useState("todas");
 
   const adicionar = (n) => {
     const v = n.trim().slice(0, 40);
@@ -73,6 +76,16 @@ export function ConfigCompeticao({ conhecidos, onComecar, onVoltar }) {
                 </button>
               ))}
             </div>
+            {modo !== "escolha" && (
+              <>
+                <p className="pequeno" style={{ margin: "16px 0 8px" }}>Sortear músicas de:</p>
+                <div className="chips">
+                  {GENEROS.map((g) => (
+                    <button key={g.id} className={`chip ${genero === g.id ? "chip--ativo" : ""}`} onClick={() => setGenero(g.id)}>{g.rotulo}</button>
+                  ))}
+                </div>
+              </>
+            )}
           </section>
         </div>
 
@@ -89,7 +102,7 @@ export function ConfigCompeticao({ conhecidos, onComecar, onVoltar }) {
           <section className="cartao">
             <label className="rotulo" htmlFor="nome-comp">Nome da competição (opcional)</label>
             <input id="nome-comp" className="campo campo--pequeno mt" style={{ width: "100%" }} placeholder="Ex.: Karaokê de sábado" value={nome} onChange={(e) => setNome(e.target.value)} />
-            <button className="botao mt" style={{ width: "100%" }} disabled={nomes.length < MIN} onClick={() => onComecar({ nome, nomes, musicaModo: modo })}>
+            <button className="botao mt" style={{ width: "100%" }} disabled={nomes.length < MIN} onClick={() => onComecar({ nome, nomes, musicaModo: modo, genero })}>
               <Flag size={18} /> Começar competição
             </button>
           </section>
@@ -235,6 +248,10 @@ export function FimDeRodada({ comp, onProxima }) {
   const r = rodadaAtual(comp);
   const classif = classificacaoDaRodada(r);
   const [frase] = useState(() => sortear(FRASES_ELIMINACAO));
+  const tocou = useRef(false);
+  useEffect(() => {
+    if (!tocou.current) { tocou.current = true; tocar("palmas"); }
+  }, []);
   return (
     <>
       <section className="hero" style={{ paddingTop: 8, paddingBottom: 16 }}>
@@ -279,6 +296,10 @@ export function Campeao({ comp, onNova, onInicio }) {
   const lugares = podio(comp);
   const [primeiro, segundo, terceiro] = lugares;
   const [frase] = useState(() => sortear(FRASES_CAMPEAO));
+  const tocou = useRef(false);
+  useEffect(() => {
+    if (!tocou.current) { tocou.current = true; tocar("ovacao"); }
+  }, []);
   return (
     <>
       <Confete />

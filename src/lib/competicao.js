@@ -12,7 +12,7 @@ import { sortearMusica } from "./catalogo.js";
 const CHAVE = "palco-estrela:competicao";
 
 export const MODOS_MUSICA = {
-  sorteio: { titulo: "Sorteio individual", desc: "Cada pessoa recebe uma das mais cantadas, sorteada." },
+  sorteio: { titulo: "Sorteio individual", desc: "Cada pessoa recebe uma música sorteada da lista pronta." },
   mesma: { titulo: "Mesma música na rodada", desc: "Todo mundo canta a mesma música sorteada. Comparação justa!" },
   escolha: { titulo: "Cada um escolhe", desc: "Na sua vez, a pessoa escolhe a música que quiser." },
 };
@@ -69,12 +69,12 @@ function montarRodada(c) {
   }
 
   const usadas = musicasUsadas(c);
-  const comum = c.musicaModo === "mesma" ? sortearMusica(usadas) : null;
+  const comum = c.musicaModo === "mesma" ? sortearMusica(usadas, c.genero) : null;
   const apresentacoes = ordem.map((p) => {
     let musica = null;
     if (comum) musica = comum;
     else if (c.musicaModo === "sorteio") {
-      musica = sortearMusica(usadas);
+      musica = sortearMusica(usadas, c.genero);
       usadas.push(musica);
     }
     return { participanteId: p.id, musica, resultado: null };
@@ -89,13 +89,14 @@ function montarRodada(c) {
   };
 }
 
-export function criarCompeticao({ nome, nomes, musicaModo }) {
+export function criarCompeticao({ nome, nomes, musicaModo, genero = "todas" }) {
   const participantes = nomes.map((n) => ({ id: novoId(), nome: n.trim().slice(0, 40), eliminadoNaRodada: null }));
   const c = {
     id: novoId(),
     nome: (nome || "").trim() || "Competição Palco Estrela",
     criadaEm: new Date().toISOString(),
     musicaModo,
+    genero,
     participantes,
     rodadas: [],
     status: "andamento",
@@ -129,7 +130,7 @@ export function registrarResultado(c, participanteId, musica, resultado) {
 // trocar a música sorteada de alguém (antes de cantar)
 export function ressortear(c, participanteId) {
   const r = rodadaAtual(c);
-  const nova = sortearMusica(musicasUsadas(c));
+  const nova = sortearMusica(musicasUsadas(c), c.genero || "todas");
   const trocarTodos = c.musicaModo === "mesma";
   return {
     ...c,
