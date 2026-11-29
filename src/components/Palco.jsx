@@ -10,6 +10,7 @@ import Mascote from "./Mascote.jsx";
 const INTERVALO_ANALISE_MS = 40;
 const SENS_KEY = "palco-estrela:sensibilidade";
 const MIC_KEY = "palco-estrela:microfone";
+const ECO_KEY = "palco-estrela:cancelar-eco";
 // multiplica o limite de "tem voz": alta = capta voz mais baixa
 const SENSIBILIDADES = { baixa: 1.8, normal: 1, alta: 0.5 };
 // nível do microfone em escala de decibéis (-60 dB → 0, -10 dB → 1)
@@ -62,6 +63,11 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
   const [microfones, setMicrofones] = useState([]);
   const [micId, setMicId] = useState(() => lerLocal(MIC_KEY, ""));
   const setSens = (v) => { sensRef.current = v; setSensState(v); gravarLocal(SENS_KEY, v); };
+  // cancelamento de eco: desligado por padrão. Com música tocando sem parar (TV,
+  // caixa de som) ele costuma abafar o microfone inteiro, voz junto.
+  const [eco, setEco] = useState(() => lerLocal(ECO_KEY, "off") === "on");
+  const ecoRef = useRef(eco);
+  const [nomeMic, setNomeMic] = useState("");
   const [estado, setEstado] = useState("parado"); // parado | tocando | pausado
   const [vivo, setVivo] = useState({ t: 0, nota: null, cents: 0, linha: -1 });
   const [elogio, setElogio] = useState(null);
@@ -157,16 +163,15 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
     audio.current = null;
   };
 
-  const ligarMic = async (dispositivo = micId) => {
+  const ligarMic = async (dispositivo = micId, cancelarEco = ecoRef.current) => {
     setMic("pedindo");
     // o AudioContext é criado ainda dentro do toque (exigência do iPhone/Safari)
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     ctx.resume().catch(() => {});
     try {
       const audioCfg = {
-        // cancelamento de eco tira parte da música que vaza da caixa de som;
         // o ganho automático deixa o microfone embutido (baixinho) com volume útil
-        echoCancellation: true,
+        echoCancellation: cancelarEco,
         noiseSuppression: false,
         autoGainControl: true,
       };
@@ -184,6 +189,7 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
       ctx.createMediaStreamSource(stream).connect(analyser);
       audio.current = { ctx, stream, analyser, buf: new Float32Array(analyser.fftSize) };
       pisoRuido.current = 0.002;
+      setNomeMic(stream.getAudioTracks()[0]?.label || "");
       ultimaVoz.current = 0;
       inicioSemVoz.current = performance.now();
       setMic("ligado");
@@ -203,6 +209,14 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
     setMicId(id);
     gravarLocal(MIC_KEY, id);
     ligarMic(id);
+  };
+
+  const alternarEco = () => {
+    const novo = !ecoRef.current;
+    ecoRef.current = novo;
+    setEco(novo);
+    gravarLocal(ECO_KEY, novo ? "on" : "off");
+    if (mic === "ligado") ligarMic(micId, novo);
   };
 
   // ---------- análise da voz (25x por segundo) ----------
@@ -443,7 +457,12 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
             {semVozHaTempo && (
               <p className="aviso" style={{ margin: "12px 0 0", color: "var(--warn)" }}>
                 <MicOff size={16} />
-                <span>Não estou ouvindo sua voz. Tente <b>sensibilidade alta</b>, chegue mais perto do microfone ou escolha outro microfone abaixo.</span>
+                <span>
+                  Não estou ouvindo sua voz.{" "}
+                  {eco
+                    ? <>Desligue o <b>Cancelar eco</b> abaixo (com música alta ele abafa a voz) e tente de novo.</>
+                    : <>Cante mais perto do {nomeMic ? <b>{nomeMic}</b> : "microfone"}, use <b>sensibilidade alta</b> ou escolha outro microfone abaixo.</>}
+                </span>
               </p>
             )}
             <div className="controles">
@@ -453,12 +472,16 @@ export default function Palco({ sessao, jogador, onOffset, onVoltar, onFim, rotu
                   <button key={k} className={`chip ${sens === k ? "chip--ativo" : ""}`} onClick={() => setSens(k)}>{k}</button>
                 ))}
               </div>
+              <button className={`chip ${eco ? "chip--ativo" : ""}`} onClick={alternarEco} title="Liga se a música estiver vazando no microfone (aparece nota sem ninguém cantar). Com música alta, pode abafar a voz.">
+                Cancelar eco: {eco ? "ligado" : "desligado"}
+              </button>
               {microfones.length > 1 && (
                 <select className="campo campo--pequeno seletor" value={micId} onChange={(e) => trocarMicrofone(e.target.value)} aria-label="Microfone">
                   {microfones.map((d, i) => <option key={d.deviceId || i} value={d.deviceId}>{d.label || `Microfone ${i + 1}`}</option>)}
                 </select>
               )}
             </div>
+            {nomeMic && <p className="pequeno" style={{ margin: "8px 0 0" }}>🎙️ Microfone em uso: <b style={{ color: "var(--text)" }}>{nomeMic}</b></p>}
             {sincronizada && (
               <div className="controles">
                 <span className="pequeno">Letra adiantada ou atrasada?</span>
